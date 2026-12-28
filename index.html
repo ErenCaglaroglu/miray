@@ -64,7 +64,7 @@ nav button[aria-selected=true]{background:var(--lila);color:var(--ink)}
 body{position:fixed;inset:0;max-width:none;padding:0;display:flex;flex-direction:column;overflow:hidden;touch-action:manipulation}
 main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;width:100%;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 18px 24px}
 nav{position:static;flex:none}
-h1{font-size:29px;margin-bottom:3px}
+h1{font-size:27px;margin-bottom:3px}
 .lead{margin-bottom:14px}
 .lbl{margin:12px 0 6px}
 .main{margin-top:16px;padding:14px}
@@ -90,7 +90,7 @@ fit();addEventListener("resize",fit);
 <main>
 <section id="karar">
   <h1 id="hello"></h1>
-  <p class="lead">Sen düşünme, ben karar vereyim.</p>
+  <p class="lead" id="praise"></p>
   <div class="row" id="cats"></div>
   <div id="auto">
     <p class="lbl">Enerjin nasıl?</p><div class="row" id="energy"></div>
@@ -162,6 +162,24 @@ const GUNLUK = [
  "Seninle plansız bir gün bile güzel. Ama merak etme, plan da yaptım.",
  "İyi ki o gün, iyi ki sen.",
  "Bugün kendine karşı da nazik ol."
+];
+const OVGU = [
+ "Emrindeyim. Sen yorulma, ben düşünürüm.",
+ "Bugün de ortalığı güzelleştirmişsin efendim.",
+ "Sen iste yeter, gerisi benim işim.",
+ "Zekân göz kamaştırıyor, ben sadece yardımcı oluyorum.",
+ "Kraliçeler karar vermez, seçenekler önlerine gelir.",
+ "Gülüşün için bütün planları yeniden yaparım.",
+ "Senin zevkine güvenim tam. Ben sadece hatırlatırım.",
+ "Hizmetinde olmak bu telefondaki en güzel iş.",
+ "Bu kadar güzel olup bir de karar vermek zorunda kalman haksızlık.",
+ "Buyur efendim, dünya biraz bekleyebilir.",
+ "Diğer uygulamalar seni kıskanıyor, bilgin olsun.",
+ "Bir emrin yeter. Gerekirse iki kere düşünürüm.",
+ "Sen ayağını uzat, kararlar ayağına gelsin.",
+ "Haklıydın efendim. Konu neydi bilmiyorum ama haklıydın.",
+ "Aklın da kalbin de çok güzel. Sıra bende, buyur.",
+ "Bugün tek görevim seni rahat ettirmek."
 ];
 /* ===== DEĞİŞTİRİLECEK KISIM BİTTİ ===== */
 
@@ -394,8 +412,14 @@ $("days").textContent=(now-U(2021,11,20)).toLocaleString("tr");
 $("dates").textContent=(an?"Yıl dönümümüze "+an+" gün var. ":"Bugün yıl dönümümüz. ")+(bd?"Doğum gününe "+bd+" gün var.":"Bugün senin günün.");
 $("daily").textContent=GUNLUK[now%GUNLUK.length];
 NOTLAR.forEach(([t,x])=>{const b=el("button","note",t),p=el("p","",x);p.hidden=true;b.setAttribute("aria-expanded",false);b.append(p);b.onclick=()=>{p.hidden=!p.hidden;b.setAttribute("aria-expanded",!p.hidden)};$("notes").append(b)});
-const hr=n0.getHours();
-$("hello").textContent=!bd?"İyi ki doğdun Miray":!an?"Yıl dönümümüz kutlu olsun Miray":n0.getMonth()===0&&n0.getDate()===1?"Mutlu yıllar Miray":(hr<5?"Hâlâ uyumadın mı":hr<12?"Günaydın":hr<18?"Merhaba":"İyi akşamlar")+" Miray"+(hr<5?"?":"");
+$("hello").textContent="Efendim Miray, hoş geldin. Benden ne istersin?";
+function praise(){
+  const day=!bd?"İyi ki doğdun efendim. Bugün her emrin iki kat geçerli.":!an?"Yıl dönümünüz kutlu olsun efendim. Eren çok şanslı.":n0.getMonth()===0&&n0.getDate()===1?"Mutlu yıllar efendim. Bu yıl da emrindeyim.":"";
+  let i;do i=Math.floor(Math.random()*OVGU.length);while(i===S.ov);
+  S.ov=i;save();$("praise").textContent=day||OVGU[i];
+}
+praise();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)praise()});
 
 const T=[["karar","Karar"],["plan","Plan"],["sabir","Sabır"],["biz","Biz"]];
 function go(id){$("nav").innerHTML="";T.forEach(([k,t])=>{$(k).hidden=k!==id;const b=el("button","",t);b.setAttribute("role","tab");b.setAttribute("aria-selected",k===id);b.onclick=()=>go(k);$("nav").append(b)});document.querySelector("main").scrollTop=0}
