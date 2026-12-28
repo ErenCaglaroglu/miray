@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Miray">
+<meta name="theme-color" content="#E6DBF5">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>Miray</title>
+<style>
+:root{--bg:#E6DBF5;--card:#F8F4FD;--ink:#2C1A42;--soft:#65527E;--lila:#C3A6E8;--deep:#6B3FA0;--sun:#FFD86B;--line:#D2C1EA}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{font:17px/1.45 ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;color:var(--ink);max-width:520px;margin:auto;padding:calc(env(safe-area-inset-top) + 22px) 18px calc(env(safe-area-inset-bottom) + 100px)}
+h1{font-size:33px;line-height:1.12;letter-spacing:-.02em;margin-bottom:6px;text-wrap:balance}
+h2{font-size:20px;margin:28px 0 10px}
+.lead{color:var(--soft);margin-bottom:20px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+input,textarea,select{width:100%;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;min-height:48px}
+textarea{resize:vertical;min-height:88px}
+::placeholder{color:#7C6A94}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 16px;border-radius:99px;background:var(--card);border:1.5px solid var(--line)}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lbl{font-size:15px;color:var(--soft);margin:16px 0 7px}
+.main{width:100%;background:var(--deep);color:#fff;font-weight:700;font-size:19px;border-radius:18px;padding:16px;margin-top:20px}
+.main:active{transform:scale(.98)}
+.quiet{color:var(--deep);font-weight:600;padding:8px 4px}
+.verdict{background:var(--sun);border-radius:26px;padding:24px 22px;margin-top:20px;animation:pop .4s cubic-bezier(.2,1.4,.4,1)}
+.verdict b{display:block;font-size:30px;line-height:1.14;letter-spacing:-.02em;margin:4px 0 10px;overflow-wrap:anywhere}
+.verdict .row{margin-top:16px}
+.verdict .row button{padding:9px 18px;border-radius:99px;font-weight:700;background:var(--ink);color:#fff}
+.verdict .row button+button{background:#fff8}
+.verdict .row button+button{color:var(--ink)}
+.never{font-size:15px;text-decoration:underline;margin-top:6px}
+@keyframes pop{from{transform:scale(.93) rotate(-1.5deg);opacity:0}}
+.card{background:var(--card);border-radius:20px;padding:18px}
+.task{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.task span{flex:1;min-width:0;overflow-wrap:anywhere}
+.task small{color:var(--soft)}
+.slot{display:flex;gap:14px;width:100%;text-align:left;padding:11px 0;border-bottom:1px solid var(--line)}
+.slot time{font-variant-numeric:tabular-nums;font-weight:700;color:var(--deep);flex:none;width:52px}
+.slot[aria-pressed=true] span{text-decoration:line-through;opacity:.6}
+.brk{color:var(--soft)}
+.count{display:flex;align-items:baseline;gap:10px}
+.count strong{font-size:68px;line-height:1;letter-spacing:-.04em;color:var(--deep);font-variant-numeric:tabular-nums}
+.note{width:100%;text-align:left;background:var(--card);border-radius:18px;padding:15px 18px;margin-bottom:9px;font-weight:600}
+.note p{font-weight:400;margin-top:9px;white-space:pre-line}
+.torn{animation:torn .7s ease-in forwards}
+@keyframes torn{to{transform:translateY(120px) rotate(9deg) scale(.6);opacity:0}}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 10px calc(env(safe-area-inset-bottom) + 6px);display:flex;justify-content:center}
+nav button{flex:1;max-width:125px;font-weight:600;font-size:16px;color:var(--soft);border-radius:14px}
+nav button[aria-selected=true]{background:var(--lila);color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="karar">
+  <h1 id="hello"></h1>
+  <p class="lead">Sen düşünme, ben karar vereyim.</p>
+  <div class="row" id="cats"></div>
+  <div id="auto">
+    <p class="lbl">Enerjin nasıl?</p><div class="row" id="energy"></div>
+    <p class="lbl">Kiminlesin?</p><div class="row" id="who"></div>
+  </div>
+  <div id="own" hidden>
+    <p class="lbl">Neyin arasında kaldın?</p>
+    <textarea id="ownText" aria-label="Seçenekler" placeholder="Siyah elbise mi, kot mu?"></textarea>
+  </div>
+  <button class="main" id="decide">Karar ver</button>
+  <div id="result" aria-live="polite"></div>
+  <div id="addWrap"><h2>Listeye sevdiğin bir şey ekle</h2>
+    <div class="row" style="flex-wrap:nowrap"><input id="addText" aria-label="Yeni seçenek" placeholder="Yaz, ben de aklımda tutayım"><button class="chip" id="addBtn">Ekle</button></div></div>
+</section>
+
+<section id="plan" hidden>
+  <h1>Günü sıraya koyalım</h1>
+  <p class="lead">Aklındakileri dök. Sırasını, saatini ve molasını ben ayarlarım.</p>
+  <input id="tName" aria-label="Yapılacak iş" placeholder="Ne yapman gerekiyor?">
+  <p class="lbl">Ne kadar sürer?</p><div class="row" id="dur"></div>
+  <div class="row" style="margin-top:12px"><button class="chip" id="must" aria-pressed="false">Bugün şart</button><button class="chip" id="tAdd" style="background:var(--lila)">Listeye ekle</button></div>
+  <div id="tasks" style="margin-top:14px"></div>
+  <p class="lbl"><label for="until">Kaçta bitsin?</label></p><input type="time" id="until" value="22:00">
+  <button class="main" id="makePlan">Planımı yap</button>
+  <div id="planOut" style="margin-top:20px" aria-live="polite"></div>
+</section>
+
+<section id="sabir" hidden>
+  <h1>Yine mi insanlar?</h1>
+  <p class="lead">Ne yaptığını seç, kibar cevabı ben bulayım.</p>
+  <div class="row" id="types"></div>
+  <div id="reply" aria-live="polite"></div>
+  <h2>Asıl söylemek istediğin</h2>
+  <p class="lead" style="margin-bottom:10px">Buraya yaz ve yırt at. Hiçbir yere kaydedilmez.</p>
+  <textarea id="rage" aria-label="İçini dök" placeholder="Kimse görmeyecek"></textarea>
+  <button class="main" id="tear">Yırt at</button>
+  <p id="tornMsg" class="lead" style="margin-top:12px" aria-live="polite"></p>
+</section>
+
+<section id="biz" hidden>
+  <h1>Miray ve Eren</h1>
+  <p class="lead">20 Aralık 2021’den beri</p>
+  <div class="card"><div class="count"><strong id="days"></strong><span>gündür birlikteyiz</span></div><p id="dates" style="margin-top:12px"></p></div>
+  <h2>Bugünün notu</h2><div class="card" id="daily"></div>
+  <h2>Gerektiğinde aç</h2><div id="notes"></div>
+</section>
+</main>
+<nav role="tablist" id="nav"></nav>
+
+<script>
+/* ===== EREN: BURAYI KENDİ CÜMLELERİNLE DEĞİŞTİR ===== */
+const NOTLAR = [
+ ["Yorulduğunda", "Bugünlük bu kadarı yeter.\nHer şeyi bugün bitirmek zorunda değilsin. Bir şey yük oluyorsa söyle, birlikte bakarız."],
+ ["Moralin bozukken", "Ne olduğunu anlatmak zorunda değilsin ama istersen dinlerim.\nÇözüm aramam, sadece yanında olurum."],
+ ["Beni özlediğinde", "O zaman ara. Saat kaç olursa olsun.\nBüyük ihtimalle ben de seni düşünüyorumdur."],
+ ["Belirsizlik seni yorduğunda", "Her şey belirsiz olabilir ama ben buradayım.\nGerisini adım adım çözeriz."],
+ ["Uyuyamadığında", "Yarının derdi yarına kalsın.\nGözlerini kapat, ben sabah da burada olacağım."]
+];
+const GUNLUK = [
+ "Beş yıl oldu, hâlâ günün en güzel yeri sensin.",
+ "Bugün kararları bu uygulama versin, sen biraz dinlen.",
+ "Gülüşünü özledim. Bugün bir tane gönder.",
+ "Bugün zor geçerse akşamı bana bırak.",
+ "Seninle plansız bir gün bile güzel. Ama merak etme, plan da yaptım.",
+ "İyi ki o gün, iyi ki sen.",
+ "Bugün kendine karşı da nazik ol."
+];
+/* ===== DEĞİŞTİRİLECEK KISIM BİTTİ ===== */
+
+const $=id=>document.getElementById(id);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let S={w:{},ban:[],mine:[],last:[],tasks:[],plan:null};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem("miray")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("miray",JSON.stringify(S))}catch(e){}};
+
+/* ad | enerji 0-2 | kim: t tek, b birlikte, h ikisi | özellikler */
+const RAW={
+ye:`Makarna|0|h|evde,doyurucu
+Menemen|1|h|evde,hafif
+Mercimek çorbası|0|h|evde,hafif
+Tost ve ayran|0|h|evde,hızlı
+Pizza söyle|0|h|sipariş,doyurucu
+Lahmacun söyle|0|h|sipariş,doyurucu
+Burger|1|h|dışarıda,doyurucu
+Sushi|1|h|dışarıda,farklı
+Büyük bir salata|1|h|evde,hafif
+Kahvaltı, saat kaç olursa olsun|1|h|evde,keyifli
+Birlikte yeni bir tarif deneyin|2|b|evde,farklı
+Hiç gitmediğiniz bir mekân|2|b|dışarıda,farklı
+Tatlıyla başla|0|h|keyifli,farklı`,
+yap:`Uzun, sıcak bir duş ve pijama|0|t|evde,sakin
+Telefonu bırak, yarım saat uzan|0|t|evde,sakin
+Bir kahve al ve pencere kenarına otur|0|h|evde,sakin
+Kitabından yirmi sayfa oku|0|t|evde,sakin
+Müziği aç, tek bir çekmeceyi topla|1|t|evde,üretken
+Yarım saat yürüyüş|1|h|dışarıda,hareketli
+Bir arkadaşını ara|1|t|sosyal,keyifli
+Kendine kahve ısmarla|1|t|dışarıda,keyifli
+Eren’le sahilde ya da parkta yürü|1|b|dışarıda,hareketli
+Kutu oyunu, kaybeden çay koyar|1|b|evde,keyifli
+Hiç bilmediğin bir semti gez|2|h|dışarıda,farklı
+Müze ya da sergi|2|h|dışarıda,farklı
+Müziği aç ve dans et|2|h|evde,hareketli
+Battaniye altında hiçbir şey yapmayın|0|b|evde,sakin`,
+izle:`Daha önce izleyip sevdiğin bir film|0|h|tanıdık,sakin
+Yirmi dakikalık bir komedi dizisi|0|h|kısa,komik
+Romantik komedi|0|h|komik,duygusal
+Animasyon filmi|0|h|sakin,duygusal
+Doğa belgeseli|0|h|sakin,farklı
+Polisiye|1|h|gerilimli,sürükleyici
+Mini dizi, sadece iki bölüm|1|h|sürükleyici,kısa
+Türk klasiği|1|h|tanıdık,komik
+Filmi Eren seçsin|0|b|farklı,keyifli
+Psikolojik gerilim|2|h|gerilimli,sürükleyici
+Sinemaya git|2|h|dışarıda,farklı`
+};
+const CATS=[["ye","Ne yesem?"],["yap","Ne yapsam?"],["izle","Ne izlesem?"],["own","Arada kaldım"]];
+let cat="ye",en=1,who="t",refuse=0;
+function chips(box,list,get,set){const b=$(box);b.innerHTML="";list.forEach(([v,t])=>{const c=el("button","chip",t);c.setAttribute("aria-pressed",get()===v);c.onclick=()=>{set(v);chips(box,list,get,set)};b.append(c)})}
+const reset=()=>{refuse=0;$("result").innerHTML=""};
+chips("cats",CATS,()=>cat,v=>{cat=v;reset();$("auto").hidden=$("addWrap").hidden=v==="own";$("own").hidden=v!=="own"});
+chips("energy",[[0,"Bitik"],[1,"İdare eder"],[2,"Enerjik"]],()=>en,v=>{en=v;reset()});
+chips("who",[["t","Tek başımayım"],["b","Eren’leyim"]],()=>who,v=>{who=v;reset()});
+
+const items=()=>RAW[cat].split("\n").map(l=>{const[n,e,k,t]=l.split("|");return{n,e:+e,k,t:t.split(",")}}).concat(S.mine.filter(m=>m.c===cat).map(m=>({n:m.n,e:null,k:"h",t:["senin eklediğin"]})));
+const key=(p,x)=>p+":"+x.toLocaleLowerCase("tr");
+const W=k=>S.w[k]||0;
+const learn=(k,d)=>S.w[k]=Math.max(-3,Math.min(3,W(k)+d));
+function choose(){
+  let list,own=cat==="own";
+  if(own){
+    const parts=$("ownText").value.replace(/\s+m[ıiuü](?=[\s,?.!]|$)/gi,"|").replace(/(^|[\s|,])(yoksa|ya da|veya)(?=\s)/gi,"|").split(/[|,;?\n]+/).map(s=>s.trim()).filter(Boolean);
+    if(!parts.length)return say("Önce seçeneklerini yaz.");
+    list=(parts.length===1?["Evet: "+parts[0],"Bugün değil"]:[...new Set(parts)]).map(n=>({n,t:[]}));
+  }else list=items().filter(i=>!S.ban.includes(i.n)&&(i.k==="h"||i.k===who));
+  if(!list.length)return say("Bu listede hiçbir şey kalmadı. Aşağıdan yeni bir şey ekle.");
+  list.forEach(i=>{
+    const p=S.last.indexOf(i.n);
+    i.s=Math.random()*1.6+W(key("i",i.n))+i.t.reduce((a,t)=>a+W(key("t",t))*.5,0)
+      -(i.e==null?0:Math.abs(i.e-en)*1.6)+(i.k==="b"?.5:0)-(p<0||own?0:3-p*.25);
+  });
+  list.sort((a,b)=>b.s-a.s);show(list[0],own);
+}
+function why(i,own){
+  if(refuse>=3)return"Bu son karar. Üç kez itiraz ettin, artık mahkeme kapandı.";
+  if(own)return W(key("i",i.n))>0?"Geçen sefer de bunu sevmiştin.":"İkisi de olurdu. Kararı ben verdim, sorumluluk bende.";
+  const liked=i.t.find(t=>W(key("t",t))>=.8);
+  if(W(key("i",i.n))>=1)return"Bunu daha önce sevdin, riske girmiyorum.";
+  if(liked)return"Son seçimlerine bakınca “"+liked+"” olanları sevdiğini fark ettim.";
+  if(i.e==null)return"Bunu listeye sen eklemiştin. Belli ki seviyorsun.";
+  return["Enerjin yok, seni yormayacak bir şey seçtim.","Ne çok yorar ne de sıkar. Bugüne uygun.","Enerjin varken değerlendirelim."][en];
+}
+function say(t){$("result").innerHTML="";$("result").append(el("p","lead",t)),$("result").firstChild.style.marginTop="16px"}
+function show(i,own){
+  const v=el("div","verdict"),r=el("div","row"),ok=el("button","","Tamam, bu"),no=el("button","","Olmaz");
+  v.append(el("span","","Karar verildi"),el("b","",i.n),el("p","",why(i,own)));
+  if(!own){S.last=[i.n,...S.last.filter(x=>x!==i.n)].slice(0,8);save()}
+  ok.onclick=()=>{learn(key("i",i.n),1);i.t.forEach(t=>learn(key("t",t),.4));save();refuse=0;say("Anlaştık. Bunu aklımda tuttum, artık düşünmek yok.")};
+  no.onclick=()=>{learn(key("i",i.n),-.7);i.t.forEach(t=>learn(key("t",t),-.15));save();refuse++;choose()};
+  r.append(ok);if(refuse<3)r.append(no);v.append(r);
+  if(!own){const n=el("button","never","Bunu bir daha önerme");n.onclick=()=>{S.ban.push(i.n);S.mine=S.mine.filter(m=>m.n!==i.n);save();choose()};v.append(n)}
+  $("result").innerHTML="";$("result").append(v);v.scrollIntoView({block:"center",behavior:"smooth"});
+}
+$("decide").onclick=()=>{refuse=0;choose()};
+$("addBtn").onclick=()=>{const n=$("addText").value.trim();if(!n)return;S.ban=S.ban.filter(b=>b!==n);if(!items().some(i=>i.n===n))S.mine.push({c:cat,n});save();$("addText").value="";say("“"+n+"” listeye eklendi.")};
+
+/* PLAN */
+const today=()=>new Date().toLocaleDateString("sv");
+if(S.plan&&S.plan.d<today())S.plan=null;
+let dur=30,must=false;
+chips("dur",[[15,"15 dk"],[30,"30 dk"],[60,"1 saat"],[120,"2 saat"]],()=>dur,v=>dur=v);
+$("must").onclick=()=>{must=!must;$("must").setAttribute("aria-pressed",must)};
+function addTask(){const n=$("tName").value.trim();if(!n)return $("tName").focus();S.tasks.push({n,d:dur,m:must});$("tName").value="";must=false;$("must").setAttribute("aria-pressed",false);S.plan=null;save();drawTasks();drawPlan()}
+$("tAdd").onclick=addTask;$("tName").onkeydown=e=>{if(e.key==="Enter")addTask()};
+function drawTasks(){const b=$("tasks");b.innerHTML="";S.tasks.forEach((t,i)=>{const r=el("div","task"),x=el("button","quiet","Sil");r.append(el("span","",t.n),el("small","",t.d+" dk"+(t.m?", şart":"")),x);x.setAttribute("aria-label",t.n+" sil");x.onclick=()=>{S.tasks.splice(i,1);S.plan=null;save();drawTasks();drawPlan()};b.append(r)})}
+const hm=m=>String(Math.floor(m/60)%24).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+$("makePlan").onclick=()=>{
+  if(!S.tasks.length){$("planOut").textContent="Önce en az bir iş ekle.";return}
+  const n=new Date(),[h,m]=($("until").value||"22:00").split(":").map(Number),end=h*60+m;
+  let t=Math.ceil((n.getHours()*60+n.getMinutes()+5)/5)*5,d=new Date(n),tom=false;
+  if(t+15>end){tom=true;d.setDate(d.getDate()+1);t=Math.min(540,Math.max(0,end-60))}
+  if(t<420)t=Math.min(540,end>540?540:t);
+  /* Önce şart olanlar. Her grupta kısa bir işle ısın, sonra en uzununu bitir. */
+  const ord=g=>{const a=[...g].sort((x,y)=>y.d-x.d);return a.length>2?[a.pop(),...a]:a};
+  const q=[...ord(S.tasks.filter(x=>x.m)),...ord(S.tasks.filter(x=>!x.m))],slots=[],left=[];let run=0;
+  q.forEach(x=>{const b=run>=45?10:0;if(t+b+x.d>end)return left.push(x);if(b){slots.push({t,n:"Mola, telefona bakmak serbest",b:1});t+=b;run=0}slots.push({t,n:x.n,m:x.d});t+=x.d;run+=x.d});
+  S.plan={d:d.toLocaleDateString("sv"),tom,slots,left:left.map(x=>x.n+(x.m?" (şart)":"")),warn:left.some(x=>x.m),end:t};save();drawPlan();
+};
+function drawPlan(){
+  const o=$("planOut"),p=S.plan;o.innerHTML="";if(!p)return;
+  o.append(el("h2","",p.d===today()?"Bugünün planı":"Yarının planı"));
+  p.slots.forEach(s=>{const r=el(s.b?"div":"button","slot"+(s.b?" brk":""));r.append(el("time","",hm(s.t)),el("span","",s.n+(s.b?"":", "+s.m+" dk")));
+    if(!s.b){r.setAttribute("aria-pressed",!!s.ok);r.onclick=()=>{s.ok=!s.ok;const i=S.tasks.findIndex(t=>t.n===s.n&&t.d===s.m);if(s.ok&&i>=0)S.tasks.splice(i,1);if(!s.ok)S.tasks.push({n:s.n,d:s.m,m:false});save();drawTasks();drawPlan()}}o.append(r)});
+  const work=p.slots.filter(s=>!s.b);let msg="";
+  if(work.length)msg=work.every(s=>s.ok)?"Hepsi bitti. Seninle gurur duyuyorum.":hm(p.end)+" itibarıyla özgürsün. Biten işin üstüne dokun.";
+  if(p.left.length)msg+=" Sığmayanlar: "+p.left.join(", ")+"."+(p.warn?" İçlerinde şart olan var, bitiş saatini uzat ya da bir işi çıkar.":" Bunlar bekleyebilir.");
+  const e=el("p","lead",msg.trim());e.style.marginTop="12px";o.append(e);
+}
+drawTasks();drawPlan();
+
+/* SABIR */
+const P={
+"Anlamıyor":[["Bir de şöyle anlatayım, sonra senden dinleyeyim.","Üçüncü kez anlatıyorum. Dördüncüsü ücretli."],["Bunu yazılı göndereyim, elinin altında dursun.","Belki harfler yardımcı olur."]],
+"Akıl veriyor":[["Düşündüğün için teşekkürler, ben kendi yolumla ilerleyeceğim.","Sormadım ki."],["Not ettim, bakarım.","Not etmedim."]],
+"İş yıkıyor":[["Şu an elimdekiler dolu. Hangisi beklesin istersin?","Benim adım Miray, Joker değil."],["Buna bu hafta vaktim yok, baştan söyleyeyim.","Önümüzdeki hafta da yok."]],
+"Susmuyor":[["Bölüyorum, şimdi çıkmam lazım. Sonra konuşuruz.","Nereye olduğu önemli değil. Çıkıyorum."],["Kısaca özetler misin, benden ne bekliyorsun?","Yirmi dakikadır merak ediyorum."]],
+"Plan bozuyor":[["Netleşince haber ver, ben kendi planımı yapıyorum.","Seni beklerken yaşlanmayacağım."],["Akşam altıya kadar kesinleşmezse ben yokum.","Altıyı bir geçe yokum."]],
+"Kabalaşıyor":[["Bu tonla devam etmeyeceğim. Sakinleşince konuşuruz.","Sakinleşmesen de olur, ben gittim."],["Bunu böyle söylemen hoş değil.","Ve ben bunu unutmayacağım."]]
+};
+let type="",pi=0;
+const drawTypes=()=>chips("types",Object.keys(P).map(k=>[k,k]),()=>type,v=>{type=v;pi=0;drawReply()});
+function drawReply(){const[a,b]=P[type][pi%P[type].length],v=el("div","verdict"),r=el("div","row"),c=el("button","","Kopyala"),n=el("button","","Başka cevap");
+  v.append(el("span","","Söyle:"),el("b","",a),el("p","","İçinden: "+b));
+  c.onclick=async()=>{try{await navigator.clipboard.writeText(a);c.textContent="Kopyalandı"}catch(e){c.textContent="Kopyalanamadı"}};
+  n.onclick=()=>{pi++;drawReply()};r.append(c,n);v.append(r);$("reply").innerHTML="";$("reply").append(v)}
+drawTypes();
+$("tear").onclick=()=>{const t=$("rage");if(!t.value.trim())return t.focus();t.classList.add("torn");setTimeout(()=>{t.value="";t.classList.remove("torn");$("tornMsg").textContent="Gitti. Haklıydın bu arada."},700)};
+
+/* BİZ */
+const n0=new Date(),U=(y,m,d)=>Date.UTC(y,m,d)/864e5,now=U(n0.getFullYear(),n0.getMonth(),n0.getDate());
+const until=(m,d)=>{let x=U(n0.getFullYear(),m,d);if(x<now)x=U(n0.getFullYear()+1,m,d);return x-now};
+const an=until(11,20),bd=until(6,13);
+$("days").textContent=(now-U(2021,11,20)).toLocaleString("tr");
+$("dates").textContent=(an?"Yıl dönümümüze "+an+" gün var. ":"Bugün yıl dönümümüz. ")+(bd?"Doğum gününe "+bd+" gün var.":"Bugün senin günün.");
+$("daily").textContent=GUNLUK[now%GUNLUK.length];
+NOTLAR.forEach(([t,x])=>{const b=el("button","note",t),p=el("p","",x);p.hidden=true;b.setAttribute("aria-expanded",false);b.append(p);b.onclick=()=>{p.hidden=!p.hidden;b.setAttribute("aria-expanded",!p.hidden)};$("notes").append(b)});
+const hr=n0.getHours();
+$("hello").textContent=!bd?"İyi ki doğdun Miray":!an?"Yıl dönümümüz kutlu olsun Miray":n0.getMonth()===0&&n0.getDate()===1?"Mutlu yıllar Miray":(hr<5?"Hâlâ uyumadın mı":hr<12?"Günaydın":hr<18?"Merhaba":"İyi akşamlar")+" Miray"+(hr<5?"?":"");
+
+const T=[["karar","Karar"],["plan","Plan"],["sabir","Sabır"],["biz","Biz"]];
+function go(id){$("nav").innerHTML="";T.forEach(([k,t])=>{$(k).hidden=k!==id;const b=el("button","",t);b.setAttribute("role","tab");b.setAttribute("aria-selected",k===id);b.onclick=()=>go(k);$("nav").append(b)});scrollTo(0,0)}
+go("karar");
+</script>
+</body>
+</html>
