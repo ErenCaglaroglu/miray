@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="only light">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,7 +13,7 @@
 <link rel="icon" href="icon.png">
 <title>Miray</title>
 <style>
-:root{--bg:#E6DBF5;--card:#F8F4FD;--ink:#2C1A42;--soft:#65527E;--lila:#C3A6E8;--deep:#6B3FA0;--sun:#FFD86B;--line:#D2C1EA}
+:root{color-scheme:only light;--bg:#E6DBF5;--card:#F8F4FD;--ink:#2C1A42;--soft:#65527E;--lila:#C3A6E8;--deep:#6B3FA0;--sun:#FFD86B;--line:#D2C1EA}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html{background:var(--bg)}
@@ -70,6 +71,11 @@ nav button[aria-selected=true]{background:var(--lila);color:var(--ink)}
   <div id="auto">
     <p class="lbl">Enerjin nasıl?</p><div class="row" id="energy"></div>
     <p class="lbl">Kiminlesin?</p><div class="row" id="who"></div>
+  </div>
+  <div id="watch" hidden>
+    <p class="lbl">Film mi, dizi mi?</p><div class="row" id="kind"></div>
+    <p class="lbl">Ne havasındasın?</p><div class="row" id="mood"></div>
+    <p class="lbl">Nereden olsun?</p><div class="row" id="orig"></div>
   </div>
   <div id="own" hidden>
     <p class="lbl">Neyin arasında kaldın?</p>
@@ -170,27 +176,88 @@ Hiç bilmediğin bir semti gez|2|h|dışarıda,farklı
 Müze ya da sergi|2|h|dışarıda,farklı
 Müziği aç ve dans et|2|h|evde,hareketli
 Battaniye altında hiçbir şey yapmayın|0|b|evde,sakin`,
-izle:`Daha önce izleyip sevdiğin bir film|0|h|tanıdık,sakin
-Yirmi dakikalık bir komedi dizisi|0|h|kısa,komik
-Romantik komedi|0|h|komik,duygusal
-Animasyon filmi|0|h|sakin,duygusal
-Doğa belgeseli|0|h|sakin,farklı
-Polisiye|1|h|gerilimli,sürükleyici
-Mini dizi, sadece iki bölüm|1|h|sürükleyici,kısa
-Türk klasiği|1|h|tanıdık,komik
-Filmi Eren seçsin|0|b|farklı,keyifli
-Psikolojik gerilim|2|h|gerilimli,sürükleyici
-Sinemaya git|2|h|dışarıda,farklı`
+izle:`Hababam Sınıfı|1975|f|y|komik,sıcak|Tembel ama yürekli bir sınıf, yola getirmeye çalışan bir müdür yardımcısı.
+Bizim Aile|1975|f|y|sıcak,duygusal|İki kalabalık aile tek çatı altında birleşiyor.
+Tosun Paşa|1976|f|y|komik|Yeşil Vadi için kapışan iki aile ve sahte bir paşa.
+Süt Kardeşler|1976|f|y|komik|Konakta kimlikler karışıyor, bir de Gulyabani var.
+Gülen Gözler|1977|f|y|sıcak,komik|Kızlarını evlendirmeye çalışan bir baba ve dolup taşan bir ev.
+Selvi Boylum Al Yazmalım|1977|f|y|romantik,duygusal|Asya iki adam arasında kalıyor: Sevgi neydi?
+Neşeli Günler|1978|f|y|sıcak,komik|Turşu sirkeyle mi limonla mı olur diye dağılan bir aile.
+Züğürt Ağa|1985|f|y|komik,duygusal|Köyünü kaybeden bir ağa İstanbul’da tutunmaya çalışıyor.
+Muhsin Bey|1987|f|y|sıcak,duygusal|Eski usul bir organizatör ile türkücü olmak isteyen bir genç.
+Eşkıya|1996|f|y|sürükleyici,duygusal|35 yıl hapisten sonra İstanbul’a gelen son eşkıya.
+Vizontele|2001|f|y|komik,sıcak|Küçük bir kasabaya ilk kez televizyon geliyor.
+G.O.R.A.|2004|f|y|komik|Halıcı Arif uzaylılar tarafından kaçırılıyor.
+Babam ve Oğlum|2005|f|y|duygusal|Yıllar sonra baba evine dönüş. Mendilini hazırla.
+Organize İşler|2005|f|y|komik,sürükleyici|Bir dolandırıcı çetesi ve aralarına düşen bir komedyen.
+Issız Adam|2008|f|y|romantik,duygusal|Bağlanmaktan korkan bir aşçı ve eski plaklar.
+A.R.O.G|2008|f|y|komik|Arif bu kez taş devrinde.
+Av Mevsimi|2010|f|y|gerilimli,sürükleyici|Üç polis, bir cinayet ve ağır bir sır.
+Aşk Tesadüfleri Sever|2011|f|y|romantik,duygusal|Yolları çocukluktan beri kesişen iki insan.
+Dedemin İnsanları|2011|f|y|sıcak,duygusal|Bir Ege kasabasında dede, torun ve mübadele hikâyesi.
+Kelebeğin Rüyası|2013|f|y|romantik,duygusal|1940’ların Zonguldak’ında iki genç şair.
+Düğün Dernek|2013|f|y|komik|Sivas’ta apar topar düğün yapma telaşı.
+Pek Yakında|2014|f|y|komik,sıcak|Korsan DVD’ci, ailesini geri kazanmak için film çekiyor.
+Sarmaşık|2015|f|y|gerilimli|Demirli bir gemide mahsur kalan altı kişi.
+Aile Arasında|2017|f|y|komik,sıcak|İki yeni terk edilmiş insan, sahte bir aile ve bir düğün.
+Ayla|2017|f|y|duygusal|Kore’de bir asker ve sahip çıktığı küçük kız.
+Arif v 216|2018|f|y|komik,sıcak|Arif ile robot 216 kendilerini 1969’da buluyor.
+7. Koğuştaki Mucize|2019|f|y|duygusal|Haksız yere hapse düşen bir baba ve kızı. Ağlatır.
+Sen Hiç Ateş Böceği Gördün mü?|2021|f|y|komik,duygusal|Dünyaya sığmayan Gülseren’in hayatı.
+Kurak Günler|2022|f|y|gerilimli,sürükleyici|Kasabaya yeni atanan bir savcı ve su meselesi.
+Süper Baba|1993|d|y|sıcak,duygusal|Çengelköy’de üç çocuğunu tek başına büyüten Fiko.
+İkinci Bahar|1998|d|y|sıcak,romantik|Samatya’da bir kebapçı, bir mezeci ve geç gelen bir aşk.
+Yedi Numara|2000|d|y|komik,sıcak|Öğrenciler, ev sahipleri ve bitmeyen apartman hâlleri.
+Avrupa Yakası|2004|d|y|komik|Nişantaşı’nda bir dergi ve Sütçüoğlu ailesi.
+Aşk-ı Memnu|2008|d|y|romantik,sürükleyici|Yalıda yasak bir aşk. Bihter, Behlül, malum.
+Ezel|2009|d|y|sürükleyici,gerilimli|İhanete uğrayan bir adam yeni bir yüzle dönüyor.
+Behzat Ç.|2010|d|y|sürükleyici,gerilimli|Ankara, cinayet büro ve kural tanımaz bir başkomiser.
+Öyle Bir Geçer Zaman ki|2010|d|y|duygusal,sürükleyici|1960’lardan başlayan bir aile hikâyesi.
+Leyla ile Mecnun|2011|d|y|komik,duygusal|Absürt bir mahalle, bir aşk ve İsmail Abi.
+Kuzey Güney|2011|d|y|sürükleyici,romantik|İki kardeş, bir sır ve aynı kız.
+Yalan Dünya|2012|d|y|komik|Cihangir’de oyuncular ile muhafazakâr komşuları.
+İşler Güçler|2012|d|y|komik|Üç oyuncu kendi başarısızlıklarını oynuyor.
+Medcezir|2013|d|y|romantik,sürükleyici|Kenar mahalleden zengin sitesine düşen Yaman.
+Kardeş Payı|2014|d|y|komik,sıcak|Dükkân işleten kardeşler ve hiç bitmeyen dertleri.
+Kiralık Aşk|2015|d|y|romantik,komik|Defne’den Ömer’i kendine âşık etmesi isteniyor.
+Poyraz Karayel|2015|d|y|sürükleyici,romantik|Oğlu için mafyanın içine giren eski bir polis.
+Masum|2017|d|y|gerilimli,sürükleyici|Emekli bir komiserin evinde saklanan aile sırrı.
+Erkenci Kuş|2018|d|y|romantik,komik|Reklam ajansında Sanem ile Can.
+Şahsiyet|2018|d|y|gerilimli,sürükleyici|Alzheimer teşhisi alan bir emekli cinayete başlıyor.
+Bir Başkadır|2020|d|y|duygusal|Meryem ve İstanbul’da birbirine değen hayatlar.
+Alef|2020|d|y|gerilimli|İki dedektif, İstanbul’da gizemli cinayetlerin peşinde.
+Gibi|2021|d|y|komik|Yılmaz ile İlkkan en saçma dertleri büyütüyor. Bölümler kısa.
+Fatma|2021|d|y|gerilimli,sürükleyici|Kocasını arayan bir temizlikçi kadın geri dönülmez bir yola giriyor.
+Kulüp|2021|d|y|duygusal,sürükleyici|1950’ler İstanbul’u, bir gece kulübü, bir anne ve kızı.
+Erşan Kuneri|2022|d|y|komik|Yeşilçam yapımcısı Erşan bu kez her türü deniyor.
+Amélie|2001|f|x|romantik,sıcak|Paris’te insanlara gizlice iyilik yapan bir garson.
+About Time|2013|f|x|romantik,duygusal|Zamanda geri gidebilen bir adam aşkı arıyor.
+The Grand Budapest Hotel|2014|f|x|komik,sürükleyici|Bir otel görevlisi, çırağı ve çalıntı bir tablo.
+Coco|2017|f|x|sıcak,duygusal|Müziğe âşık bir çocuk ölüler diyarında.
+Knives Out|2019|f|x|sürükleyici,komik|Zengin bir aile, bir ölüm ve tuhaf bir dedektif.
+Parasite|2019|f|x|gerilimli,sürükleyici|Yoksul bir aile zengin bir eve sızıyor.
+Little Women|2019|f|x|sıcak,romantik|Dört kız kardeş ve büyümek.
+Friends|1994|d|x|komik,sıcak|Altı arkadaş, bir kahveci. Kısa bölümler.
+Broadchurch|2013|d|x|gerilimli,sürükleyici|Küçük bir sahil kasabasını sarsan bir cinayet.
+Brooklyn Nine-Nine|2013|d|x|komik|Karakolda geçen, moral düzelten bir komedi.
+Fleabag|2016|d|x|komik,duygusal|Londra’da her şeyi batıran, çok komik bir kadın.
+Modern Love|2019|d|x|romantik,sıcak|Her bölümü ayrı bir aşk hikâyesi.`
 };
 const CATS=[["ye","Ne yesem?"],["yap","Ne yapsam?"],["izle","Ne izlesem?"],["own","Arada kaldım"]];
 let cat="ye",en=1,who="t",refuse=0;
 function chips(box,list,get,set){const b=$(box);b.innerHTML="";list.forEach(([v,t])=>{const c=el("button","chip",t);c.setAttribute("aria-pressed",get()===v);c.onclick=()=>{set(v);chips(box,list,get,set)};b.append(c)})}
 const reset=()=>{refuse=0;$("result").innerHTML=""};
-chips("cats",CATS,()=>cat,v=>{cat=v;reset();$("auto").hidden=$("addWrap").hidden=v==="own";$("own").hidden=v!=="own"});
+chips("cats",CATS,()=>cat,v=>{cat=v;reset();$("auto").hidden=v==="own"||v==="izle";$("addWrap").hidden=v==="own";$("watch").hidden=v!=="izle";$("own").hidden=v!=="own"});
 chips("energy",[[0,"Bitik"],[1,"İdare eder"],[2,"Enerjik"]],()=>en,v=>{en=v;reset()});
 chips("who",[["t","Tek başımayım"],["b","Eren’leyim"]],()=>who,v=>{who=v;reset()});
 
-const items=()=>RAW[cat].split("\n").map(l=>{const[n,e,k,t]=l.split("|");return{n,e:+e,k,t:t.split(",")}}).concat(S.mine.filter(m=>m.c===cat).map(m=>({n:m.n,e:null,k:"h",t:["senin eklediğin"]})));
+let kind="",mood="",orig="y";
+chips("kind",[["","Fark etmez"],["f","Film"],["d","Dizi"]],()=>kind,v=>{kind=v;reset()});
+chips("mood",[["","Fark etmez"],["komik","Güldür"],["sıcak","İçimi ısıt"],["romantik","Aşk olsun"],["duygusal","Ağlat"],["gerilimli","Ger beni"],["sürükleyici","Sürükle"]],()=>mood,v=>{mood=v;reset()});
+chips("orig",[["y","Yerli"],["x","Yabancı"],["","Fark etmez"]],()=>orig,v=>{orig=v;reset()});
+const films=()=>RAW.izle.split("\n").map(l=>{const[n,y,f,o,t,d]=l.split("|");return{n,y,f,o,d,e:null,k:"h",t:t.split(",")}});
+const items=()=>cat==="izle"?films().filter(i=>(!kind||i.f===kind)&&(!orig||i.o===orig)&&(!mood||i.t.includes(mood))).concat(mine()):RAW[cat].split("\n").map(l=>{const[n,e,k,t]=l.split("|");return{n,e:+e,k,t:t.split(",")}}).concat(mine());
+function mine(){return S.mine.filter(m=>m.c===cat).map(m=>({n:m.n,e:null,k:"h",t:["senin eklediğin"]}))}
 const key=(p,x)=>p+":"+x.toLocaleLowerCase("tr");
 const W=k=>S.w[k]||0;
 const learn=(k,d)=>S.w[k]=Math.max(-3,Math.min(3,W(k)+d));
@@ -201,11 +268,11 @@ function choose(){
     if(!parts.length)return say("Önce seçeneklerini yaz.");
     list=(parts.length===1?["Evet: "+parts[0],"Bugün değil"]:[...new Set(parts)]).map(n=>({n,t:[]}));
   }else list=items().filter(i=>!S.ban.includes(i.n)&&(i.k==="h"||i.k===who));
-  if(!list.length)return say("Bu listede hiçbir şey kalmadı. Aşağıdan yeni bir şey ekle.");
+  if(!list.length)return say("Bu listede hiçbir şey kalmadı. "+(cat==="izle"?"Seçimlerini biraz gevşet.":"Aşağıdan yeni bir şey ekle."));
   list.forEach(i=>{
     const p=S.last.indexOf(i.n);
     i.s=Math.random()*1.6+W(key("i",i.n))+i.t.reduce((a,t)=>a+W(key("t",t))*.5,0)
-      -(i.e==null?0:Math.abs(i.e-en)*1.6)+(i.k==="b"?.5:0)-(p<0||own?0:3-p*.25);
+      -(i.e==null?0:Math.abs(i.e-en)*1.6)+(i.k==="b"?.5:0)-(p<0||own?0:Math.max(0,3-p*.25));
   });
   list.sort((a,b)=>b.s-a.s);show(list[0],own);
 }
@@ -215,17 +282,28 @@ function why(i,own){
   const liked=i.t.find(t=>W(key("t",t))>=.8);
   if(W(key("i",i.n))>=1)return"Bunu daha önce sevdin, riske girmiyorum.";
   if(liked)return"Son seçimlerine bakınca “"+liked+"” olanları sevdiğini fark ettim.";
+  if(i.y)return({komik:"Biraz gülmek iyi gelir.",sıcak:"Battaniye ve çayla iyi gider.",romantik:"İçinde aşk var, tam yerinde.",duygusal:"Mendili yakına koy.",gerilimli:"Işıkları kapatma istersen.",sürükleyici:"Başlayınca bırakamazsın."})[mood||i.t[0]];
   if(i.e==null)return"Bunu listeye sen eklemiştin. Belli ki seviyorsun.";
   return["Enerjin yok, seni yormayacak bir şey seçtim.","Ne çok yorar ne de sıkar. Bugüne uygun.","Enerjin varken değerlendirelim."][en];
 }
 function say(t){$("result").innerHTML="";$("result").append(el("p","lead",t)),$("result").firstChild.style.marginTop="16px"}
 function show(i,own){
   const v=el("div","verdict"),r=el("div","row"),ok=el("button","","Tamam, bu"),no=el("button","","Olmaz");
-  v.append(el("span","","Karar verildi"),el("b","",i.n),el("p","",why(i,own)));
-  if(!own){S.last=[i.n,...S.last.filter(x=>x!==i.n)].slice(0,8);save()}
+  v.append(el("span","","Karar verildi"),el("b","",i.n));
+  if(i.y){const m=el("p","",(i.f==="f"?"Film":"Dizi")+", "+i.y+". "+i.t.join(", "));m.style.fontWeight=700;v.append(m,el("p","",i.d))}
+  const w=el("p","",why(i,own));if(i.y)w.style.marginTop="10px";v.append(w);
+  if(!own){S.last=[i.n,...S.last.filter(x=>x!==i.n)].slice(0,12);save()}
   ok.onclick=()=>{learn(key("i",i.n),1);i.t.forEach(t=>learn(key("t",t),.4));save();refuse=0;say("Anlaştık. Bunu aklımda tuttum, artık düşünmek yok.")};
   no.onclick=()=>{learn(key("i",i.n),-.7);i.t.forEach(t=>learn(key("t",t),-.15));save();refuse++;choose()};
   r.append(ok);if(refuse<3)r.append(no);v.append(r);
+  if(i.y){
+    const s=el("button","","İzledim");s.onclick=()=>{
+      v.innerHTML="";const q=el("div","row"),a=el("button","","Sevdim"),b=el("button","","Sevmedim");
+      const done=d=>{i.t.forEach(t=>learn(key("t",t),d));S.ban.push(i.n);save();choose()};
+      a.onclick=()=>done(.6);b.onclick=()=>done(-.5);q.append(a,b);v.append(el("b","",i.n),el("p","","Nasıldı? Ona göre yenisini bulayım."),q)};
+    r.append(s);
+    const a=el("a","never","IMDb’de bak");a.href="https://www.imdb.com/find/?s=tt&q="+encodeURIComponent(i.n+" "+i.y);a.target="_blank";a.rel="noopener";a.style.cssText="display:inline-block;color:inherit;padding:11px 18px 11px 0";v.append(a);
+  }
   if(!own){const n=el("button","never","Bunu bir daha önerme");n.onclick=()=>{S.ban.push(i.n);S.mine=S.mine.filter(m=>m.n!==i.n);save();choose()};v.append(n)}
   $("result").innerHTML="";$("result").append(v);v.scrollIntoView({block:"center",behavior:"smooth"});
 }
