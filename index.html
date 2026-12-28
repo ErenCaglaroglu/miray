@@ -61,6 +61,7 @@ nav button{flex:1;max-width:125px;font-weight:600;font-size:16px;color:var(--sof
 nav button[aria-selected=true]{background:var(--lila);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 /* telefon düzeni */
+.hi{display:flex;align-items:center;gap:12px;margin:8px 0 14px;min-height:55px}.hi svg{flex:none}.hi .lead{margin:0}
 body{position:fixed;inset:0;max-width:none;padding:0;display:flex;flex-direction:column;overflow:hidden;touch-action:manipulation}
 main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;width:100%;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 18px 24px}
 nav{position:static;flex:none}
@@ -90,7 +91,7 @@ fit();addEventListener("resize",fit);
 <main>
 <section id="karar">
   <h1 id="hello"></h1>
-  <p class="lead" id="praise"></p>
+  <div class="hi"><svg viewBox="0 0 60 72" width="46" height="55" aria-hidden="true"><g fill="#fff" stroke="#2C1A42" stroke-width="2.5"><ellipse cx="21" cy="20" rx="7" ry="17" transform="rotate(-8 21 20)"/><ellipse class="ear" cx="39" cy="20" rx="7" ry="17" transform="rotate(8 39 20)"/><ellipse cx="30" cy="50" rx="23" ry="20"/></g><g fill="#C3A6E8"><ellipse cx="21" cy="21" rx="3" ry="10" transform="rotate(-8 21 21)"/><ellipse cx="39" cy="21" rx="3" ry="10" transform="rotate(8 39 21)"/><circle cx="15" cy="55" r="4"/><circle cx="45" cy="55" r="4"/></g><g fill="#2C1A42"><circle cx="21" cy="47" r="2.6"/><circle cx="39" cy="47" r="2.6"/></g><path d="M27.5 52h5L30 55zM30 55q-1 4-5 3M30 55q1 4 5 3" fill="none" stroke="#2C1A42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="lead" id="praise"></p></div>
   <div class="row" id="cats"></div>
   <div id="auto">
     <p class="lbl">Enerjin nasıl?</p><div class="row" id="energy"></div>
@@ -179,7 +180,19 @@ const OVGU = [
  "Sen ayağını uzat, kararlar ayağına gelsin.",
  "Haklıydın efendim. Konu neydi bilmiyorum ama haklıydın.",
  "Aklın da kalbin de çok güzel. Sıra bende, buyur.",
- "Bugün tek görevim seni rahat ettirmek."
+ "Bugün tek görevim seni rahat ettirmek.",
+ "Bütün tavşanlar toplandı, en tatlısı yine sen seçildin.",
+ "Kulaklarımı diktim efendim, seni dinliyorum.",
+ "Bir havuç karşılığı her işini yaparım. Senden onu da almam.",
+ "Tavşan hızıyla emrindeyim.",
+ "Bir tavşan kadar tatlı, ondan çok daha akıllısın.",
+ "Eskişehir’in en güzel şeyi çibörek sanıyorlardı, sonra seni gördüler.",
+ "Porsuk bile senin kadar güzel akmıyor efendim.",
+ "Odunpazarı evleri renkli ama senin yanında soluk kalır.",
+ "Eskişehir seni yetiştirmiş, bize hizmet etmek düşer.",
+ "Lületaşı ince işlenir derler, belli ki seni de öyle işlemişler.",
+ "Met helvası kıskanmasın ama en tatlı Eskişehirli sensin.",
+ "Emret efendim, Porsuk’ta gondolu hazırlatayım."
 ];
 /* ===== DEĞİŞTİRİLECEK KISIM BİTTİ ===== */
 
@@ -196,6 +209,7 @@ Menemen|1|h|evde,hafif
 Mercimek çorbası|0|h|evde,hafif
 Tost ve ayran|0|h|evde,hızlı
 Pizza söyle|0|h|sipariş,doyurucu
+Çibörek, Eskişehir usulü|1|h|doyurucu,keyifli
 Lahmacun söyle|0|h|sipariş,doyurucu
 Burger|1|h|dışarıda,doyurucu
 Sushi|1|h|dışarıda,farklı
