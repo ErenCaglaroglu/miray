@@ -69,15 +69,40 @@ h1{font-size:27px;margin-bottom:3px}
 .lead{margin-bottom:14px}
 .lbl{margin:12px 0 6px}
 .main{margin-top:16px;padding:14px}
-#cats{display:grid;grid-template-columns:1fr 1fr}
+#cats,.g3{display:grid;grid-template-columns:repeat(3,1fr)}
+.g2{display:grid;grid-template-columns:1fr 1fr}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.g2 .chip,.g3 .chip,.g4 .chip{padding:8px 2px;font-size:16px}
+#cats .chip{font-size:15.5px;white-space:nowrap;padding:8px 0}
+#cats,.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+main{overflow-x:hidden}
+nav button{font-size:15px;padding:0 2px}
+#hb{flex:none;line-height:0}
+#bBig{height:230px;display:flex;align-items:flex-end;justify-content:center}
+#bBig svg{animation:hop .5s ease-out}
+@keyframes hop{40%{transform:translateY(-16px)}}
+#bCount{text-align:center;font-weight:700;margin-top:12px}
+.item{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.item span{flex:1}.item small{display:block;color:var(--soft)}
+.item .chip:disabled{opacity:.5}
+.wheel{text-align:center}
+.wheel .w{position:relative;width:min(260px,70vw);margin:10px auto 4px}
+.wheel svg{display:block;width:100%;transition:transform 3.2s cubic-bezier(.12,.75,.15,1)}
+.wheel .w:before{content:"";position:absolute;z-index:1;top:-5px;left:50%;margin-left:-11px;border:11px solid transparent;border-top:20px solid var(--ink);border-bottom:0}
+.step{display:flex;gap:12px;width:100%;text-align:left;padding:9px 0;border-bottom:1px solid #2c1a4230}
+.step time{font-weight:700;flex:none;width:50px;font-variant-numeric:tabular-nums}
+.go{display:flex;flex:1;align-items:center;justify-content:center;min-height:44px;padding:9px 8px;border-radius:99px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none;white-space:nowrap}
+.cup{background:var(--card);border:2px dashed var(--lila);border-radius:16px;padding:12px 16px;margin-bottom:9px}
+.cup b{display:block}.cup .row{margin-top:10px}.cup.used>b{text-decoration:line-through;opacity:.6}
+.cup .top{display:flex;align-items:center;gap:10px}.cup .top b{flex:1}
 #kind,#orig,#energy{display:grid;grid-template-columns:repeat(3,1fr)}
 #who{display:grid;grid-template-columns:1fr 1fr}
-#kind .chip,#orig .chip,#energy .chip,#who .chip,#cats .chip{padding:8px 4px}
+#kind .chip,#orig .chip,#energy .chip,#who .chip{padding:8px 4px}
 #mood{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px;padding:0 18px;scrollbar-width:none}
 #mood::-webkit-scrollbar{display:none}
 #mood .chip{flex:none}
 #result>.verdict{position:fixed;z-index:5;left:max(12px,calc(50% - 248px));right:max(12px,calc(50% - 248px));bottom:calc(env(safe-area-inset-bottom) + 68px);margin:0;max-height:72%;overflow-y:auto;box-shadow:0 0 0 200vmax #2c1a4280;animation:sheet .3s cubic-bezier(.2,.9,.3,1)}
 #result .verdict .row{gap:6px}
+#result .verdict .row>*{margin:0}
 #result .verdict .row button{flex:1;padding:9px 6px;white-space:nowrap}
 @keyframes sheet{from{transform:translateY(60px);opacity:0}}
 </style>
@@ -91,7 +116,7 @@ fit();addEventListener("resize",fit);
 <main>
 <section id="karar">
   <h1 id="hello"></h1>
-  <div class="hi"><svg viewBox="0 0 60 72" width="46" height="55" aria-hidden="true"><g fill="#fff" stroke="#2C1A42" stroke-width="2.5"><ellipse cx="21" cy="20" rx="7" ry="17" transform="rotate(-8 21 20)"/><ellipse class="ear" cx="39" cy="20" rx="7" ry="17" transform="rotate(8 39 20)"/><ellipse cx="30" cy="50" rx="23" ry="20"/></g><g fill="#C3A6E8"><ellipse cx="21" cy="21" rx="3" ry="10" transform="rotate(-8 21 21)"/><ellipse cx="39" cy="21" rx="3" ry="10" transform="rotate(8 39 21)"/><circle cx="15" cy="55" r="4"/><circle cx="45" cy="55" r="4"/></g><g fill="#2C1A42"><circle cx="21" cy="47" r="2.6"/><circle cx="39" cy="47" r="2.6"/></g><path d="M27.5 52h5L30 55zM30 55q-1 4-5 3M30 55q1 4 5 3" fill="none" stroke="#2C1A42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="lead" id="praise"></p></div>
+  <div class="hi"><span id="hb"></span><p class="lead" id="praise"></p></div>
   <div class="row" id="cats"></div>
   <div id="auto">
     <p class="lbl">Enerjin nasıl?</p><div class="row" id="energy"></div>
@@ -101,6 +126,16 @@ fit();addEventListener("resize",fit);
     <p class="lbl">Film mi, dizi mi?</p><div class="row" id="kind"></div>
     <p class="lbl">Ne havasındasın?</p><div class="row" id="mood"></div>
     <p class="lbl">Nereden olsun?</p><div class="row" id="orig"></div>
+  </div>
+  <div id="wearP" hidden>
+    <p class="lbl">Hava nasıl?</p><div class="row g4" id="wx"></div>
+    <p class="lbl">Nereye?</p><div class="row g4" id="place"></div>
+    <p class="lbl">Nasıl hissetmek istersin?</p><div class="row g3" id="feel"></div>
+  </div>
+  <div id="dateP" hidden>
+    <p class="lbl">Nerede?</p><div class="row g2" id="dWhere"></div>
+    <p class="lbl">Ne kadar vaktiniz var?</p><div class="row g2" id="dLong"></div>
+    <p class="lbl"><label for="dTime">Kaçta başlasın?</label></p><input type="time" id="dTime" value="19:00">
   </div>
   <div id="own" hidden>
     <p class="lbl">Neyin arasında kaldın?</p>
@@ -124,6 +159,16 @@ fit();addEventListener("resize",fit);
   <div id="planOut" style="margin-top:20px" aria-live="polite"></div>
 </section>
 
+<section id="tavsan" hidden>
+  <h1 id="bTitle"></h1>
+  <p class="lead" id="bLead"></p>
+  <div id="bBig"></div>
+  <p id="bCount"></p>
+  <h2>Dolap</h2><div id="shop"></div>
+  <h2>Adı ne olsun?</h2>
+  <div class="row" style="flex-wrap:nowrap"><input id="bName" maxlength="16" aria-label="Tavşanın adı" placeholder="Pamuk"><button class="chip" id="bSave">Kaydet</button></div>
+</section>
+
 <section id="sabir" hidden>
   <h1>Yine mi insanlar?</h1>
   <p class="lead">Ne yaptığını seç, kibar cevabı ben bulayım.</p>
@@ -141,6 +186,7 @@ fit();addEventListener("resize",fit);
   <p class="lead">20 Aralık 2021’den beri</p>
   <div class="card"><div class="count"><strong id="days"></strong><span>gündür birlikteyiz</span></div><p id="dates" style="margin-top:12px"></p></div>
   <h2>Bugünün notu</h2><div class="card" id="daily"></div>
+  <h2>Eren kuponları</h2><p class="lead">Kullan, Eren yerine getirsin. Her ay yenilenir.</p><div id="cups"></div>
   <h2>Gerektiğinde aç</h2><div id="notes"></div>
 </section>
 </main>
@@ -194,11 +240,22 @@ const OVGU = [
  "Met helvası kıskanmasın ama en tatlı Eskişehirli sensin.",
  "Emret efendim, Porsuk’ta gondolu hazırlatayım."
 ];
+const KUPONLAR = [
+ "Bugün sen haklısın",
+ "10 dakika masaj",
+ "Kahvaltı Eren’den",
+ "Bulaşıklar Eren’de",
+ "Filmi ben seçiyorum, itiraz yok",
+ "Çibörek ısmarla",
+ "Telefonsuz bir akşam",
+ "Süresiz sarılma"
+];
 /* ===== DEĞİŞTİRİLECEK KISIM BİTTİ ===== */
 
 const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString("sv");
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let S={w:{},ban:[],mine:[],last:[],tasks:[],plan:null};
+let S={w:{},ban:[],mine:[],last:[],tasks:[],plan:null,car:0,tot:0,own:[],wear:{},bn:"",cup:{},day:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem("miray")||"{}"))}catch(e){}
 const save=()=>{try{localStorage.setItem("miray",JSON.stringify(S))}catch(e){}};
 
@@ -299,11 +356,11 @@ Brooklyn Nine-Nine|2013|d|x|komik|Karakolda geçen, moral düzelten bir komedi.
 Fleabag|2016|d|x|komik,duygusal|Londra’da her şeyi batıran, çok komik bir kadın.
 Modern Love|2019|d|x|romantik,sıcak|Her bölümü ayrı bir aşk hikâyesi.`
 };
-const CATS=[["ye","Ne yesem?"],["yap","Ne yapsam?"],["izle","Ne izlesem?"],["own","Arada kaldım"]];
+const CATS=[["ye","Ne yesem?"],["yap","Ne yapsam?"],["izle","Ne izlesem?"],["giy","Ne giysem?"],["bul","Buluşma"],["own","Arada kaldım"]];
 let cat="ye",en=1,who="t",refuse=0;
 function chips(box,list,get,set){const b=$(box);b.innerHTML="";list.forEach(([v,t])=>{const c=el("button","chip",t);c.setAttribute("aria-pressed",get()===v);c.onclick=()=>{set(v);chips(box,list,get,set)};b.append(c)})}
 const reset=()=>{refuse=0;$("result").innerHTML=""};
-chips("cats",CATS,()=>cat,v=>{cat=v;reset();$("auto").hidden=v==="own"||v==="izle";$("addWrap").hidden=v==="own";$("watch").hidden=v!=="izle";$("own").hidden=v!=="own"});
+chips("cats",CATS,()=>cat,v=>{cat=v;reset();$("auto").hidden=v!=="ye"&&v!=="yap";$("addWrap").hidden=v==="own"||v==="bul";$("watch").hidden=v!=="izle";$("wearP").hidden=v!=="giy";$("dateP").hidden=v!=="bul";$("own").hidden=v!=="own";$("decide").textContent=v==="own"?"Çarkı çevir":v==="bul"?"Planı hazırla":"Karar ver"});
 chips("energy",[[0,"Bitik"],[1,"İdare eder"],[2,"Enerjik"]],()=>en,v=>{en=v;reset()});
 chips("who",[["t","Tek başımayım"],["b","Eren’leyim"]],()=>who,v=>{who=v;reset()});
 
@@ -312,17 +369,38 @@ chips("kind",[["","Fark etmez"],["f","Film"],["d","Dizi"]],()=>kind,v=>{kind=v;r
 chips("mood",[["","Fark etmez"],["komik","Güldür"],["sıcak","İçimi ısıt"],["romantik","Aşk olsun"],["duygusal","Ağlat"],["gerilimli","Ger beni"],["sürükleyici","Sürükle"]],()=>mood,v=>{mood=v;reset()});
 chips("orig",[["y","Yerli"],["x","Yabancı"],["","Fark etmez"]],()=>orig,v=>{orig=v;reset()});
 const films=()=>RAW.izle.split("\n").map(l=>{const[n,y,f,o,t,d]=l.split("|");return{n,y,f,o,d,e:null,k:"h",t:t.split(",")}});
-const items=()=>cat==="izle"?films().filter(i=>(!kind||i.f===kind)&&(!orig||i.o===orig)&&(!mood||i.t.includes(mood))).concat(mine()):RAW[cat].split("\n").map(l=>{const[n,e,k,t]=l.split("|");return{n,e:+e,k,t:t.split(",")}}).concat(mine());
+/* NE GİYSEM: r rahat, s şık, o özel gün */
+const GIY={
+sicak:{r:["Keten pantolon, düz tişört, beyaz spor ayakkabı|pantolon","Düz renk midi elbise, spor ayakkabı|elbise","Bol kot, askılı bluz, sandalet|kot"],
+ s:["Saten midi etek, basic tişört, sandalet|etek","Gömlek elbise, ince kemer, babet|elbise","Bol kumaş pantolon, kolsuz bluz, loafer|pantolon"],
+ o:["Uçuşan midi elbise, ince topuklu, küçük çanta|elbise","Keten takım, askılı bluz, topuklu sandalet|pantolon"]},
+ilik:{r:["Düz paça kot, çizgili tişört, hırka, spor ayakkabı|kot","Örgü elbise, spor ayakkabı, bez çanta|elbise","Bol pantolon, ince kazak, spor ayakkabı|pantolon"],
+ s:["Kumaş pantolon, gömlek, blazer, loafer|pantolon","Midi etek, ince triko, babet|etek","Koyu kot, bluz, trençkot, bilekte bot|kot"],
+ o:["Saten elbise, blazer, topuklu|elbise","Siyah pantolon, şık bluz, iddialı küpe|pantolon"]},
+soguk:{r:["Kot, balıkçı yaka kazak, kaban, bot|kot","Örgü takım, mont, spor ayakkabı|pantolon","Kalın triko elbise, opak çorap, bot|elbise"],
+ s:["Yün pantolon, ince balıkçı yaka, uzun kaban, bot|pantolon","Midi etek, kazak, uzun çizme, kaban|etek","Siyah kot, gömlek üstüne kazak, kaşe kaban|kot"],
+ o:["Kadife elbise, opak çorap, topuklu bot, kaban|elbise","Siyah takım, saten bluz, uzun kaban|pantolon"]},
+yagmur:{r:["Koyu kot, sweatshirt, yağmurluk, su geçirmez bot|kot","Bilekte pantolon, kazak, yağmurluk, bot|pantolon"],
+ s:["Siyah pantolon, triko, trençkot, bot|pantolon","Diz altı etek, kazak, çizme, trençkot|etek"],
+ o:["Koyu midi elbise, çizme, trençkot, şemsiye|elbise","Siyah pantolon, saten bluz, bot, trençkot|pantolon"]}};
+const LILA=["Lila bir fular ekle.","Lila bir çanta ya da toka çok yakışır.","Üst parçayı lila seç, gerisi sade kalsın.","Lila oje yeter, küçük ama fark edilir."];
+let wx="soguk",place="gun",feel="r";
+chips("wx",[["sicak","Sıcak"],["ilik","Ilık"],["soguk","Soğuk"],["yagmur","Yağmur"]],()=>wx,v=>{wx=v;reset()});
+chips("place",[["gun","Günlük"],["is","İş"],["eren","Eren’le"],["ozel","Özel"]],()=>place,v=>{place=v;reset()});
+chips("feel",[["r","Rahat"],["s","Şık"],["l","Renkli"]],()=>feel,v=>{feel=v;reset()});
+const outfits=()=>{const g=GIY[wx];return(place==="ozel"?g.o:feel==="r"?g.r:feel==="s"?g.s:g.r.concat(g.s)).map(l=>{const[n,t]=l.split("|");return{n,g:1,e:null,k:"h",t:[t],d:feel==="l"?LILA[Math.floor(Math.random()*4)]:""}})};
+const items=()=>cat==="giy"?outfits().concat(mine()):cat==="izle"?films().filter(i=>(!kind||i.f===kind)&&(!orig||i.o===orig)&&(!mood||i.t.includes(mood))).concat(mine()):RAW[cat].split("\n").map(l=>{const[n,e,k,t]=l.split("|");return{n,e:+e,k,t:t.split(",")}}).concat(mine());
 function mine(){return S.mine.filter(m=>m.c===cat).map(m=>({n:m.n,e:null,k:"h",t:["senin eklediğin"]}))}
 const key=(p,x)=>p+":"+x.toLocaleLowerCase("tr");
 const W=k=>S.w[k]||0;
 const learn=(k,d)=>S.w[k]=Math.max(-3,Math.min(3,W(k)+d));
 function choose(){
+  if(cat==="bul")return datePlan();
   let list,own=cat==="own";
   if(own){
     const parts=$("ownText").value.replace(/\s+m[ıiuü](?=[\s,?.!]|$)/gi,"|").replace(/(^|[\s|,])(yoksa|ya da|veya)(?=\s)/gi,"|").split(/[|,;?\n]+/).map(s=>s.trim()).filter(Boolean);
     if(!parts.length)return say("Önce seçeneklerini yaz.");
-    list=(parts.length===1?["Evet: "+parts[0],"Bugün değil"]:[...new Set(parts)]).map(n=>({n,t:[]}));
+    return wheel((parts.length===1?["Evet: "+parts[0],"Bugün değil"]:[...new Set(parts)].slice(0,10)).map(n=>({n,t:[]})));
   }else list=items().filter(i=>!S.ban.includes(i.n)&&(i.k==="h"||i.k===who));
   if(!list.length)return say("Bu listede hiçbir şey kalmadı. "+(cat==="izle"?"Seçimlerini biraz gevşet.":"Aşağıdan yeni bir şey ekle."));
   list.forEach(i=>{
@@ -333,12 +411,14 @@ function choose(){
   list.sort((a,b)=>b.s-a.s);show(list[0],own);
 }
 function why(i,own){
+  if(own)return i.why||"Çark döndü, tavşan onayladı. Sorumluluk bizde.";
   if(refuse>=3)return"Bu son karar. Üç kez itiraz ettin, artık mahkeme kapandı.";
-  if(own)return W(key("i",i.n))>0?"Geçen sefer de bunu sevmiştin.":"İkisi de olurdu. Kararı ben verdim, sorumluluk bende.";
+
   const liked=i.t.find(t=>W(key("t",t))>=.8);
   if(W(key("i",i.n))>=1)return"Bunu daha önce sevdin, riske girmiyorum.";
   if(liked)return"Son seçimlerine bakınca “"+liked+"” olanları sevdiğini fark ettim.";
   if(i.y)return({komik:"Biraz gülmek iyi gelir.",sıcak:"Battaniye ve çayla iyi gider.",romantik:"İçinde aşk var, tam yerinde.",duygusal:"Mendili yakına koy.",gerilimli:"Işıkları kapatma istersen.",sürükleyici:"Başlayınca bırakamazsın."})[mood||i.t[0]];
+  if(i.g)return{gun:"Kolay, düşünmeden çıkarsın.",is:"Toplantıya da mesai sonuna da uyar.",eren:"Eren ne giysen beğenecek zaten.",ozel:"Çantana rahat bir ayakkabı at, gece uzun."}[place];
   if(i.e==null)return"Bunu listeye sen eklemiştin. Belli ki seviyorsun.";
   return["Enerjin yok, seni yormayacak bir şey seçtim.","Ne çok yorar ne de sıkar. Bugüne uygun.","Enerjin varken değerlendirelim."][en];
 }
@@ -347,11 +427,14 @@ function show(i,own){
   const v=el("div","verdict"),r=el("div","row"),ok=el("button","","Tamam, bu"),no=el("button","","Olmaz");
   v.append(el("span","","Karar verildi"),el("b","",i.n));
   if(i.y){const m=el("p","",(i.f==="f"?"Film":"Dizi")+", "+i.y+". "+i.t.join(", "));m.style.fontWeight=700;v.append(m,el("p","",i.d))}
+  if(i.g&&i.d)v.append(el("p","",i.d));
+  if(i.g)v.querySelector("b").style.fontSize="24px";
   const w=el("p","",why(i,own));if(i.y)w.style.marginTop="10px";v.append(w);
   if(!own){S.last=[i.n,...S.last.filter(x=>x!==i.n)].slice(0,12);save()}
-  ok.onclick=()=>{learn(key("i",i.n),1);i.t.forEach(t=>learn(key("t",t),.4));save();refuse=0;say("Anlaştık. Bunu aklımda tuttum, artık düşünmek yok.")};
-  no.onclick=()=>{learn(key("i",i.n),-.7);i.t.forEach(t=>learn(key("t",t),-.15));save();refuse++;choose()};
-  r.append(ok);if(refuse<3)r.append(no);v.append(r);
+  ok.onclick=()=>{learn(key("i",i.n),1);i.t.forEach(t=>learn(key("t",t),.4));save();refuse=0;const c=carrot(1);say("Anlaştık, artık düşünmek yok."+(c?" Tavşanın 1 havuç kazandı.":""))};
+  if(own)no.onclick=()=>{const l=i.rest;if(l.length===1)show({...l[0],rest:[],why:"Demek içinden geçen buymuş. Belli oldu."},true);else wheel(l)};
+  else no.onclick=()=>{learn(key("i",i.n),-.7);i.t.forEach(t=>learn(key("t",t),-.15));save();refuse++;choose()};
+  r.append(ok);if(own?i.rest.length:refuse<3)r.append(no);v.append(r);
   if(i.y){
     const s=el("button","","İzledim");s.onclick=()=>{
       v.innerHTML="";const q=el("div","row"),a=el("button","","Sevdim"),b=el("button","","Sevmedim");
@@ -363,11 +446,74 @@ function show(i,own){
   if(!own){const n=el("button","never","Bunu bir daha önerme");n.onclick=()=>{S.ban.push(i.n);S.mine=S.mine.filter(m=>m.n!==i.n);save();choose()};v.append(n)}
   $("result").innerHTML="";$("result").append(v);
 }
+/* ÇARK: her dilimin şansı eşit */
+function wheel(list){
+  const n=list.length,k=Math.floor(Math.random()*n),a=360/n,v=el("div","verdict wheel"),w=el("div","w"),C=["#6B3FA0","#C3A6E8","#F8F4FD"],N="http://www.w3.org/2000/svg";
+  const mk=(t,o)=>{const e=document.createElementNS(N,t);for(const x in o)e.setAttribute(x,o[x]);return e},P=d=>[100+98*Math.sin(d*Math.PI/180),100-98*Math.cos(d*Math.PI/180)].join(" ");
+  const sv=mk("svg",{viewBox:"0 0 200 200","aria-hidden":"true"});
+  if(n===1)return show({...list[0],rest:[]},true);
+  list.forEach((o,i)=>{const c=n%3===1&&i===n-1?1:i%3;
+    sv.append(mk("path",{d:`M100 100L${P(i*a)}A98 98 0 ${a>180?1:0} 1 ${P((i+1)*a)}Z`,fill:C[c],stroke:"#2C1A42","stroke-width":2}));
+    const t=mk("text",{x:0,y:0,fill:c?"#2C1A42":"#fff","font-size":n>6?10:12.5,"font-weight":700,"text-anchor":"middle","dominant-baseline":"middle",transform:`rotate(${(i+.5)*a-90} 100 100) translate(158 100)`});
+    t.textContent=o.n.length>12?o.n.slice(0,11)+"…":o.n;sv.append(t)});
+  sv.append(mk("circle",{cx:100,cy:100,r:9,fill:"#FFD86B",stroke:"#2C1A42","stroke-width":2}));
+  w.append(sv);v.append(el("span","","Çark dönüyor, tavşan izliyor"),w);$("result").innerHTML="";$("result").append(v);
+  sv.getBoundingClientRect();const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;if(calm)sv.style.transition="none";
+  sv.style.transform=`rotate(${1800-(k+.2+Math.random()*.6)*a}deg)`;
+  setTimeout(()=>{if(v.isConnected)show({...list[k],rest:list.filter((_,i)=>i!==k)},true)},calm?600:3700);
+}
+/* BULUŞMA */
+const DATE={
+ev:{y:["Birlikte pizza yapın, hamuru Eren açsın","Makarna gecesi, sosu sen seç","Çibörek yapın, ilk tepsi deneme sayılır","Akşama kahvaltı sofrası kurun","İkinizin de sevdiği yerden sipariş"],
+ a:["FILM","FILM","Kutu oyunu, kaybeden çay koyar","Eski fotoğraflarınıza bakın","Müzik listenizi birlikte yapın","Battaniyeden sinema köşesi kurun"],
+ t:["Sıcak çikolata","Dondurma, kutudan ve iki kaşıkla","Sufle","Çay ve kurabiye","Meyve ve eritilmiş çikolata"]},
+dis:{y:["Hiç gitmediğiniz bir lokanta","Güzel bir burgerci","Sushi","Meyhane ya da meze sofrası","Sokak lezzetleri turu","İtalyan"],
+ a:["Uzun bir yürüyüş, telefonlar cepte","Sinema","Bowling ya da bilardo","Canlı müzik olan bir mekân","Sahaf ya da kitapçı turu, birbirinize kitap seçin","Oyun salonu"],
+ t:["Künefe","Waffle","Dondurma","Tatlıcıda baklava ve çay","Kahve ve cheesecake"]}};
+let dW="dis",dL=1,plan=null;
+chips("dWhere",[["dis","Dışarıda"],["ev","Evde"]],()=>dW,v=>{dW=v;reset()});
+chips("dLong",[[0,"Kısa"],[1,"Bütün akşam"]],()=>dL,v=>{dL=v;reset()});
+function pick(k,old){const l=DATE[dW][k].filter(x=>x!==old);let x=l[Math.floor(Math.random()*l.length)];
+  if(x==="FILM"){const f=films().filter(i=>i.f==="f"&&i.o==="y"&&!S.ban.includes(i.n));x=f.length?"Film: "+f[Math.floor(Math.random()*f.length)].n:"Birlikte bir film seçin"}return x}
+function datePlan(){plan=(dL?["y","a","t"]:["y","t"]).map(k=>({k,x:pick(k)}));drawDate()}
+function drawDate(){
+  const[h,m]=($("dTime").value||"19:00").split(":").map(Number),v=el("div","verdict"),r=el("div","row"),off=dL?[0,90,210]:[0,75];
+  v.append(el("span","","Plan hazır, dokunduğun satır değişir"),el("b","",dW==="ev"?"Evde buluşma":"Dışarıda buluşma"));
+  const lines=plan.map((s,i)=>{const t=hm(h*60+m+off[i]),b=el("button","step");b.append(el("time","",t),el("span","",s.x));b.onclick=()=>{s.x=pick(s.k,s.x);drawDate()};v.append(b);return t+" "+s.x});
+  const a=wa("Planımızı yaptım, itiraz kabul etmiyorum 🐰\n"+lines.join("\n"),"Eren’e gönder"),n=el("button","","Başka plan");
+  n.style.cssText="background:#fff8;color:var(--ink)";n.onclick=datePlan;r.append(a,n);v.append(r);$("result").innerHTML="";$("result").append(v);
+}
+function wa(t,x){const a=el("a","go",x);a.href="https://wa.me/?text="+encodeURIComponent(t);a.target="_blank";a.rel="noopener";return a}
+
+/* TAVŞAN */
+const SHOP=[["fiyonk","Fiyonk","bas",5],["atki","Atkı","boyun",10],["gozluk","Gözlük","yuz",15],["sapka","Şapka","bas",20],["cicek","Çiçek tacı","bas",30],["tac","Kraliçe tacı","bas",50]];
+const ART={
+fiyonk:'<g stroke="#2C1A42" stroke-width="1.8" stroke-linejoin="round" fill="#6B3FA0"><path d="M30 34L19 27V41Z"/><path d="M30 34L41 27V41Z"/><circle cx="30" cy="34" r="3.2"/></g>',
+atki:'<g stroke="#2C1A42" stroke-width="1.8" stroke-linejoin="round" fill="#FFD86B"><path d="M38 66l3 11 7-2-3-12z"/><path d="M9 60q21 12 42 0l1 6q-22 13-44 0z"/></g>',
+gozluk:'<g fill="#FFD86B66" stroke="#2C1A42" stroke-width="2"><circle cx="21" cy="47" r="6.5"/><circle cx="39" cy="47" r="6.5"/><path d="M27.5 46q2.5-2 5 0" fill="none"/></g>',
+sapka:'<g stroke="#2C1A42" stroke-width="1.8" stroke-linejoin="round"><path d="M22 34V18h16v16z" fill="#6B3FA0"/><path d="M22 29h16v4H22z" fill="#FFD86B"/><path d="M15 34h30" stroke-width="4" stroke-linecap="round"/></g>',
+cicek:'<g stroke="#2C1A42" stroke-width="1.5"><circle cx="13" cy="39" r="4" fill="#FFD86B"/><circle cx="21" cy="34.5" r="4.4" fill="#C3A6E8"/><circle cx="30" cy="32.5" r="4.8" fill="#FFD86B"/><circle cx="39" cy="34.5" r="4.4" fill="#C3A6E8"/><circle cx="47" cy="39" r="4" fill="#FFD86B"/></g>',
+tac:'<path d="M19 35L17 21l7 6 6-10 6 10 7-6-2 14z" fill="#FFD86B" stroke="#2C1A42" stroke-width="2" stroke-linejoin="round"/>'};
+const bunny=h=>`<svg viewBox="0 0 60 78" height="${h}" width="${Math.round(h*60/78)}" aria-hidden="true"><g fill="#fff" stroke="#2C1A42" stroke-width="2.5"><ellipse cx="21" cy="20" rx="7" ry="17" transform="rotate(-8 21 20)"/><ellipse cx="39" cy="20" rx="7" ry="17" transform="rotate(8 39 20)"/><ellipse cx="30" cy="50" rx="23" ry="20"/></g><g fill="#C3A6E8"><ellipse cx="21" cy="21" rx="3" ry="10" transform="rotate(-8 21 21)"/><ellipse cx="39" cy="21" rx="3" ry="10" transform="rotate(8 39 21)"/><circle cx="15" cy="55" r="4"/><circle cx="45" cy="55" r="4"/></g><g fill="#2C1A42"><circle cx="21" cy="47" r="2.6"/><circle cx="39" cy="47" r="2.6"/></g><path d="M27.5 52h5L30 55zM30 55q-1 4-5 3M30 55q1 4 5 3" fill="none" stroke="#2C1A42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>${["boyun","yuz","bas"].map(k=>ART[S.wear[k]]||"").join("")}</svg>`;
+const LV=[[0,"Yavru tavşan",120],[15,"Genç tavşan",150],[40,"Koca tavşan",180],[90,"Saray tavşanı",215]];
+function carrot(n){const d=today();if(S.day.d!==d)S.day={d,n:0};n=Math.min(n,12-S.day.n);if(n<=0)return 0;S.day.n+=n;S.car+=n;S.tot+=n;save();drawBunny();return n}
+function drawBunny(){
+  let i=0;LV.forEach((l,j)=>{if(S.tot>=l[0])i=j});const nx=LV[i+1];
+  $("hb").innerHTML=bunny(58);$("bBig").innerHTML=bunny(LV[i][2]);
+  $("bTitle").textContent=S.bn||"Tavşanın";$("bLead").textContent=LV[i][1]+". "+(nx?"Büyümesine "+(nx[0]-S.tot)+" havuç kaldı.":"Daha fazla büyüyemez, saraya sığmıyor.");
+  $("bCount").textContent=S.car+" havuç 🥕";
+  const b=$("shop");b.innerHTML="";
+  SHOP.forEach(([id,t,k,c])=>{const has=S.own.includes(id),on=S.wear[k]===id,r=el("div","item"),x=el("span","",t),btn=el("button","chip",has?(on?"Çıkar":"Giydir"):c+" havuç");
+    if(!has)x.append(el("small","",S.car>=c?"Alabilirsin":(c-S.car)+" havuç daha lazım"));
+    btn.disabled=!has&&S.car<c;btn.setAttribute("aria-label",t+", "+btn.textContent);
+    btn.onclick=()=>{if(!has){S.car-=c;S.own.push(id)}if(on)delete S.wear[k];else S.wear[k]=id;save();drawBunny()};r.append(x,btn);b.append(r)});
+}
+$("bSave").onclick=()=>{S.bn=$("bName").value.trim();save();$("bName").value="";drawBunny();document.querySelector("main").scrollTop=0};
+
 $("decide").onclick=()=>{refuse=0;choose()};
 $("addBtn").onclick=()=>{const n=$("addText").value.trim();if(!n)return;S.ban=S.ban.filter(b=>b!==n);if(!items().some(i=>i.n===n))S.mine.push({c:cat,n});save();$("addText").value="";say("“"+n+"” listeye eklendi.")};
 
 /* PLAN */
-const today=()=>new Date().toLocaleDateString("sv");
 if(S.plan&&S.plan.d<today())S.plan=null;
 let dur=30,must=false;
 chips("dur",[[15,"15 dk"],[30,"30 dk"],[60,"1 saat"],[120,"2 saat"]],()=>dur,v=>dur=v);
@@ -392,9 +538,9 @@ function drawPlan(){
   const o=$("planOut"),p=S.plan;o.innerHTML="";if(!p)return;
   o.append(el("h2","",p.d===today()?"Bugünün planı":"Yarının planı"));
   p.slots.forEach(s=>{const r=el(s.b?"div":"button","slot"+(s.b?" brk":""));r.append(el("time","",hm(s.t)),el("span","",s.n+(s.b?"":", "+s.m+" dk")));
-    if(!s.b){r.setAttribute("aria-pressed",!!s.ok);r.onclick=()=>{s.ok=!s.ok;const i=S.tasks.findIndex(t=>t.n===s.n&&t.d===s.m);if(s.ok&&i>=0)S.tasks.splice(i,1);if(!s.ok)S.tasks.push({n:s.n,d:s.m,m:false});save();drawTasks();drawPlan()}}o.append(r)});
+    if(!s.b){r.setAttribute("aria-pressed",!!s.ok);r.onclick=()=>{s.ok=!s.ok;if(s.ok&&!s.paid){s.paid=1;carrot(2)}const i=S.tasks.findIndex(t=>t.n===s.n&&t.d===s.m);if(s.ok&&i>=0)S.tasks.splice(i,1);if(!s.ok)S.tasks.push({n:s.n,d:s.m,m:false});save();drawTasks();drawPlan()}}o.append(r)});
   const work=p.slots.filter(s=>!s.b);let msg="";
-  if(work.length)msg=work.every(s=>s.ok)?"Hepsi bitti. Seninle gurur duyuyorum.":hm(p.end)+" itibarıyla özgürsün. Biten işin üstüne dokun.";
+  if(work.length)msg=work.every(s=>s.ok)?"Hepsi bitti. Seninle gurur duyuyorum.":hm(p.end)+" itibarıyla özgürsün. Biten işin üstüne dokun, tavşanın 2 havuç kazansın.";
   if(p.left.length)msg+=" Sığmayanlar: "+p.left.join(", ")+"."+(p.warn?" İçlerinde şart olan var, bitiş saatini uzat ya da bir işi çıkar.":" Bunlar bekleyebilir.");
   const e=el("p","lead",msg.trim());e.style.marginTop="12px";o.append(e);
 }
@@ -418,6 +564,16 @@ function drawReply(){const[a,b]=P[type][pi%P[type].length],v=el("div","verdict")
 drawTypes();
 $("tear").onclick=()=>{const t=$("rage");if(!t.value.trim())return t.focus();t.classList.add("torn");setTimeout(()=>{t.value="";t.classList.remove("torn");$("tornMsg").textContent="Gitti. Haklıydın bu arada."},700)};
 
+/* KUPON */
+const month=today().slice(0,7);
+function drawCups(open){const b=$("cups");b.innerHTML="";KUPONLAR.forEach(t=>{
+  const used=S.cup[t]===month,c=el("div","cup"+(used?" used":"")),h=el("div","top"),x=el("button","quiet",used?"Geri al":open===t?"Vazgeç":"Kullan");
+  h.append(el("b","",t),x);c.append(h);x.setAttribute("aria-label",t+", "+x.textContent);
+  x.onclick=()=>{if(used){delete S.cup[t];save();drawCups()}else drawCups(open===t?null:t)};
+  if(open===t&&!used){const r=el("div","row"),a=wa("Kupon kullanıyorum 🐰: "+t+". Bekliyorum efendim.","Eren’e WhatsApp’tan yolla");a.onclick=()=>setTimeout(()=>{S.cup[t]=month;save();drawCups()},300);r.append(a);c.append(r)}
+  b.append(c)})}
+drawCups();drawBunny();
+
 /* BİZ */
 const n0=new Date(),U=(y,m,d)=>Date.UTC(y,m,d)/864e5,now=U(n0.getFullYear(),n0.getMonth(),n0.getDate());
 const until=(m,d)=>{let x=U(n0.getFullYear(),m,d);if(x<now)x=U(n0.getFullYear()+1,m,d);return x-now};
@@ -435,7 +591,7 @@ function praise(){
 praise();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)praise()});
 
-const T=[["karar","Karar"],["plan","Plan"],["sabir","Sabır"],["biz","Biz"]];
+const T=[["karar","Karar"],["plan","Plan"],["tavsan","Tavşan"],["sabir","Sabır"],["biz","Biz"]];
 function go(id){$("nav").innerHTML="";T.forEach(([k,t])=>{$(k).hidden=k!==id;const b=el("button","",t);b.setAttribute("role","tab");b.setAttribute("aria-selected",k===id);b.onclick=()=>go(k);$("nav").append(b)});document.querySelector("main").scrollTop=0}
 document.addEventListener("pointerdown",e=>{if($("result").querySelector(".verdict")&&!$("result").contains(e.target))reset()});
 go("karar");
