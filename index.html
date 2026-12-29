@@ -174,6 +174,12 @@ fit();addEventListener("resize",fit);
   <div id="bBig"></div>
   <p id="bCount"></p>
   <h2>Dolap</h2><div id="shop"></div>
+  <h2>Hafızası</h2><div id="mem"></div>
+  <h2>Yedek</h2>
+  <p class="lead">Telefon değişirse her şey geri gelsin diye. Kodu kopyala, kendine mesaj at.</p>
+  <button class="main" id="bkCopy" style="margin-top:0">Yedek kodunu kopyala</button>
+  <div class="row" style="flex-wrap:nowrap;margin-top:10px"><input id="bkIn" aria-label="Yedek kodu" placeholder="Kodu buraya yapıştır" autocapitalize="off" autocorrect="off"><button class="chip" id="bkLoad">Yükle</button></div>
+  <p class="lead" id="bkMsg" style="margin-top:8px" aria-live="polite"></p>
   <h2>Adı ne olsun?</h2>
   <div class="row" style="flex-wrap:nowrap"><input id="bName" maxlength="16" aria-label="Tavşanın adı" placeholder="Pamuk"><button class="chip" id="bSave">Kaydet</button></div>
 </section>
@@ -264,8 +270,9 @@ const KUPONLAR = [
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toLocaleDateString("sv");
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let S={w:{},ban:[],mine:[],last:[],tasks:[],plan:null,car:0,tot:0,own:[],wear:{},bn:"",cup:{},day:{}};
+let S={w:{},ban:[],mine:[],last:[],tasks:[],plan:null,car:0,tot:0,own:[],wear:{},bn:"",cup:{},day:{},hist:[],sel:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem("miray")||"{}"))}catch(e){}
+try{navigator.storage?.persist?.()}catch(e){}
 const save=()=>{try{localStorage.setItem("miray",JSON.stringify(S))}catch(e){}};
 
 /* ad | enerji 0-2 | kim: t tek, b birlikte, h ikisi | özellikler */
@@ -366,14 +373,14 @@ Fleabag|2016|d|x|komik,duygusal|Londra’da her şeyi batıran, çok komik bir k
 Modern Love|2019|d|x|romantik,sıcak|Her bölümü ayrı bir aşk hikâyesi.`
 };
 const CATS=[["ye","Ne yesem?"],["yap","Ne yapsam?"],["izle","Ne izlesem?"],["giy","Ne giysem?"],["bul","Buluşma"],["own","Arada kaldım"]];
-let cat="ye",en=1,who="t",refuse=0;
+let cat="ye",en=S.sel.en??1,who=S.sel.who??"t",refuse=0;
 function chips(box,list,get,set){const b=$(box);b.innerHTML="";list.forEach(([v,t])=>{const c=el("button","chip",t);c.setAttribute("aria-pressed",get()===v);c.onclick=()=>{set(v);chips(box,list,get,set)};b.append(c)})}
-const reset=()=>{refuse=0;$("result").innerHTML=""};
+const reset=()=>{S.sel={en,who,kind,orig,place,feel,dW,dL};save();refuse=0;$("result").innerHTML=""};
 chips("cats",CATS,()=>cat,v=>{cat=v;reset();$("auto").hidden=v!=="ye"&&v!=="yap";$("addWrap").hidden=v==="own"||v==="bul";$("watch").hidden=v!=="izle";$("wearP").hidden=v!=="giy";$("dateP").hidden=v!=="bul";$("own").hidden=v!=="own";$("decide").textContent=v==="own"?"Çarkı çevir":v==="bul"?"Planı hazırla":"Karar ver"});
 chips("energy",[[0,"Bitik"],[1,"İdare eder"],[2,"Enerjik"]],()=>en,v=>{en=v;reset()});
 chips("who",[["t","Tek başımayım"],["b","Eren’leyim"]],()=>who,v=>{who=v;reset()});
 
-let kind="",mood="",orig="y";
+let kind=S.sel.kind??"",mood="",orig=S.sel.orig??"y";
 chips("kind",[["","Fark etmez"],["f","Film"],["d","Dizi"]],()=>kind,v=>{kind=v;reset()});
 chips("mood",[["","Fark etmez"],["komik","Güldür"],["sıcak","İçimi ısıt"],["romantik","Aşk olsun"],["duygusal","Ağlat"],["gerilimli","Ger beni"],["sürükleyici","Sürükle"]],()=>mood,v=>{mood=v;reset()});
 chips("orig",[["y","Yerli"],["x","Yabancı"],["","Fark etmez"]],()=>orig,v=>{orig=v;reset()});
@@ -393,7 +400,7 @@ yagmur:{r:["Koyu kot, sweatshirt, yağmurluk, su geçirmez bot|kot","Bilekte pan
  s:["Siyah pantolon, triko, trençkot, bot|pantolon","Diz altı etek, kazak, çizme, trençkot|etek"],
  o:["Koyu midi elbise, çizme, trençkot, şemsiye|elbise","Siyah pantolon, saten bluz, bot, trençkot|pantolon"]}};
 const LILA=["Lila bir fular ekle.","Lila bir çanta ya da toka çok yakışır.","Üst parçayı lila seç, gerisi sade kalsın.","Lila oje yeter, küçük ama fark edilir."];
-let wx="soguk",place="gun",feel="r";
+let wx="soguk",place=S.sel.place??"gun",feel=S.sel.feel??"r";
 chips("wx",[["sicak","Sıcak"],["ilik","Ilık"],["soguk","Soğuk"],["yagmur","Yağmur"]],()=>wx,v=>{wx=v;reset()});
 chips("place",[["gun","Günlük"],["is","İş"],["eren","Eren’le"],["ozel","Özel"]],()=>place,v=>{place=v;reset()});
 chips("feel",[["r","Rahat"],["s","Şık"],["l","Renkli"]],()=>feel,v=>{feel=v;reset()});
@@ -440,7 +447,7 @@ function show(i,own){
   if(i.g)v.querySelector("b").style.fontSize="24px";
   const w=el("p","",why(i,own));if(i.y)w.style.marginTop="10px";v.append(w);
   if(!own){S.last=[i.n,...S.last.filter(x=>x!==i.n)].slice(0,12);save()}
-  ok.onclick=()=>{learn(key("i",i.n),1);i.t.forEach(t=>learn(key("t",t),.4));save();refuse=0;const c=carrot(1);say("Anlaştık, artık düşünmek yok."+(c?" Tavşanın 1 havuç kazandı.":""))};
+  ok.onclick=()=>{learn(key("i",i.n),1);i.t.forEach(t=>learn(key("t",t),.4));S.hist.unshift({d:today(),n:i.n,c:cat});S.hist=S.hist.slice(0,300);save();refuse=0;const c=carrot(1);drawMem();say("Anlaştık, artık düşünmek yok."+(c?" Tavşanın 1 havuç kazandı.":""))};
   if(own)no.onclick=()=>{const l=i.rest;if(l.length===1)show({...l[0],rest:[],why:"Demek içinden geçen buymuş. Belli oldu."},true);else wheel(l)};
   else no.onclick=()=>{learn(key("i",i.n),-.7);i.t.forEach(t=>learn(key("t",t),-.15));save();refuse++;choose()};
   r.append(ok);if(own?i.rest.length:refuse<3)r.append(no);v.append(r);
@@ -479,7 +486,7 @@ ev:{y:["Birlikte pizza yapın, hamuru Eren açsın","Makarna gecesi, sosu sen se
 dis:{y:["Hiç gitmediğiniz bir lokanta","Güzel bir burgerci","Sushi","Meyhane ya da meze sofrası","Sokak lezzetleri turu","İtalyan"],
  a:["Uzun bir yürüyüş, telefonlar cepte","Sinema","Bowling ya da bilardo","Canlı müzik olan bir mekân","Sahaf ya da kitapçı turu, birbirinize kitap seçin","Oyun salonu"],
  t:["Künefe","Waffle","Dondurma","Tatlıcıda baklava ve çay","Kahve ve cheesecake"]}};
-let dW="dis",dL=1,plan=null;
+let dW=S.sel.dW??"dis",dL=S.sel.dL??1,plan=null;
 chips("dWhere",[["dis","Dışarıda"],["ev","Evde"]],()=>dW,v=>{dW=v;reset()});
 chips("dLong",[[0,"Kısa"],[1,"Bütün akşam"]],()=>dL,v=>{dL=v;reset()});
 function pick(k,old){const l=DATE[dW][k].filter(x=>x!==old);let x=l[Math.floor(Math.random()*l.length)];
@@ -573,6 +580,27 @@ function drawReply(){const[a,b]=P[type][pi%P[type].length],v=el("div","verdict")
 drawTypes();
 $("tear").onclick=()=>{const t=$("rage");if(!t.value.trim())return t.focus();t.classList.add("torn");setTimeout(()=>{t.value="";t.classList.remove("torn");$("tornMsg").textContent="Gitti. Haklıydın bu arada."},700)};
 
+/* HAFIZA */
+const CN={ye:"Yemek",yap:"Aktivite",izle:"İzlenecek",giy:"Kombin",own:"Çark"};
+const loved=()=>Object.entries(S.w).filter(([k,v])=>k.startsWith("t:")&&v>=.4&&k!=="t:senin eklediğin").sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k])=>k.slice(2));
+function drawMem(){
+  const b=$("mem"),h=S.hist,l=loved(),line=(t,sm,btn)=>{const r=el("div","item"),x=el("span","",t);if(sm)x.append(el("small","",sm));r.append(x);if(btn)r.append(btn);b.append(r)};
+  b.innerHTML="";
+  if(!h.length&&!S.ban.length)return b.append(el("p","lead","Henüz boş. “Tamam, bu” dedikçe zevkini öğrenir, hiçbirini unutmaz."));
+  if(l.length)line("Sevdiklerin: "+l.join(", "),"Önerilerde bunlar öne geçiyor");
+  const c={};h.forEach(x=>c[x.n]=(c[x.n]||0)+1);const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];
+  if(top&&top[1]>1)line("Favorin: "+top[0],top[1]+" kez seçtin");
+  if(h.length)line("Toplam "+h.length+" karar","Son seçimlerin aşağıda");
+  h.slice(0,5).forEach(x=>line(x.n,(CN[x.c]||"")+", "+new Date(x.d+"T12:00").toLocaleDateString("tr",{day:"numeric",month:"long"})));
+  if(S.ban.length){b.append(el("p","lbl","Bir daha önermediklerim"));S.ban.forEach(n=>{const x=el("button","chip","Geri al");x.setAttribute("aria-label",n+" geri al");x.onclick=()=>{S.ban=S.ban.filter(y=>y!==n);save();drawMem()};line(n,"",x)})}
+}
+$("bkCopy").onclick=async()=>{const t=btoa(unescape(encodeURIComponent(JSON.stringify(S))));try{await navigator.clipboard.writeText(t);$("bkMsg").textContent="Kopyalandı. Kendine mesaj olarak at, dursun."}catch(e){$("bkIn").value=t;$("bkIn").select();$("bkMsg").textContent="Kod kutuda, oradan kopyala."}};
+$("bkLoad").onclick=()=>{try{
+  const o=JSON.parse(decodeURIComponent(escape(atob($("bkIn").value.replace(/\s/g,"")))));
+  if(!o||typeof o.w!=="object"||!Array.isArray(o.ban)||!Array.isArray(o.hist)||!Array.isArray(o.own))throw 0;
+  S=Object.assign(S,o);save();location.reload();
+}catch(e){$("bkMsg").textContent="Bu kod olmadı. Tamamını kopyaladığından emin ol."}};
+
 /* KUPON */
 const month=today().slice(0,7);
 function drawCups(open){const b=$("cups");b.innerHTML="";KUPONLAR.forEach(t=>{
@@ -581,7 +609,7 @@ function drawCups(open){const b=$("cups");b.innerHTML="";KUPONLAR.forEach(t=>{
   x.onclick=()=>{if(used){delete S.cup[t];save();drawCups()}else drawCups(open===t?null:t)};
   if(open===t&&!used){const r=el("div","row"),a=wa("Kupon kullanıyorum 🐰: "+t+". Bekliyorum efendim.","Eren’e WhatsApp’tan yolla");a.onclick=()=>setTimeout(()=>{S.cup[t]=month;save();drawCups()},300);r.append(a);c.append(r)}
   b.append(c)})}
-drawCups();drawBunny();
+drawCups();drawBunny();drawMem();
 
 /* BİZ */
 const n0=new Date(),U=(y,m,d)=>Date.UTC(y,m,d)/864e5,now=U(n0.getFullYear(),n0.getMonth(),n0.getDate());
@@ -595,13 +623,17 @@ $("hello").textContent="Efendim Miray, hoş geldin. Benden ne istersin?";
 function praise(){
   const day=!bd?"İyi ki doğdun efendim. Bugün her emrin iki kat geçerli.":!an?"Yıl dönümünüz kutlu olsun efendim. Eren çok şanslı.":n0.getMonth()===0&&n0.getDate()===1?"Mutlu yıllar efendim. Bu yıl da emrindeyim.":"";
   let i;do i=Math.floor(Math.random()*OVGU.length);while(i===S.ov);
-  S.ov=i;save();$("praise").textContent=day||OVGU[i];
+  S.ov=i;save();
+  const l=loved(),h=S.hist[0],m=[];
+  if(l[0])m.push("“"+l[0]+"” sevdiğini öğrendim efendim, unutmam.");
+  if(h&&h.c!=="giy")m.push("Son kararın “"+h.n+"” idi. Zevkine sağlık efendim.");
+  $("praise").textContent=day||(m.length&&Math.random()<.3?m[Math.floor(Math.random()*m.length)]:OVGU[i]);
 }
 praise();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)praise()});
 
 const T=[["karar","Karar"],["plan","Plan"],["tavsan","Tavşan"],["sabir","Sabır"],["biz","Biz"]];
-function go(id){$("nav").innerHTML="";T.forEach(([k,t])=>{$(k).hidden=k!==id;const b=el("button","",t);b.setAttribute("role","tab");b.setAttribute("aria-selected",k===id);b.onclick=()=>go(k);$("nav").append(b)});document.querySelector("main").scrollTop=0}
+function go(id){$("nav").innerHTML="";T.forEach(([k,t])=>{$(k).hidden=k!==id;if(k===id&&k==="tavsan")drawMem();const b=el("button","",t);b.setAttribute("role","tab");b.setAttribute("aria-selected",k===id);b.onclick=()=>go(k);$("nav").append(b)});document.querySelector("main").scrollTop=0}
 document.addEventListener("pointerdown",e=>{if($("result").querySelector(".verdict")&&!$("result").contains(e.target))reset()});
 go("karar");
 </script>
