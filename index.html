@@ -70,6 +70,14 @@ nav button{flex:1;max-width:125px;font-weight:600;font-size:16px;color:var(--sof
 nav button[aria-selected=true]{background:var(--lila);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 /* telefon düzeni */
+.dish{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);border-radius:18px;padding:13px 16px;margin-top:9px}
+.dish span{flex:1;min-width:0}.dish b{display:block;line-height:1.25}.dish small{color:var(--soft);font-size:15px}
+.dish.full{background:var(--sun)}.dish.full small{color:var(--ink)}
+.slotd{display:flex;gap:8px;align-items:stretch}.slotd .dish{flex:1}.slotd .chip{margin-top:9px;border-radius:18px;padding:8px 12px}
+#stock .row{gap:6px}#stock .chip,#noList .chip{padding:7px 13px;font-size:16px}#stock .lbl{margin:10px 0 5px}
+details{background:var(--card);border-radius:18px;padding:4px 16px;margin-top:18px}summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}details[open]{padding-bottom:16px}
+.ing{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}.ing i{font-style:normal;color:var(--deep);font-weight:700;width:20px;flex:none}
+.cook{display:flex;gap:12px;width:100%;text-align:left;padding:12px 0;border-bottom:1px solid var(--line)}.cook i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--lila);font-weight:700;display:grid;place-items:center}.cook[aria-pressed=true] span{opacity:.5;text-decoration:line-through}
 .hi{display:flex;align-items:center;gap:12px;margin:8px 0 14px;min-height:55px}.hi svg{flex:none}.hi .lead{margin:0}
 body{position:fixed;inset:0;max-width:none;padding:0;display:flex;flex-direction:column;overflow:hidden;touch-action:manipulation}
 main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;width:100%;max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 18px 24px}
@@ -84,7 +92,7 @@ h1{font-size:27px;margin-bottom:3px}
 #cats .chip{font-size:15.5px;white-space:nowrap;padding:8px 0}
 #cats,.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
 main{overflow-x:hidden}
-nav button{font-size:15px;padding:0 2px}
+nav button{font-size:14px;padding:0}nav{padding-left:5px!important;padding-right:5px!important}
 #hb{flex:none;line-height:0}
 #bBig{height:230px;display:flex;align-items:flex-end;justify-content:center}
 #bBig svg{animation:hop .5s ease-out}
@@ -154,6 +162,22 @@ fit();addEventListener("resize",fit);
   <div id="result" aria-live="polite"></div>
   <div id="addWrap"><h2>Listeye sevdiğin bir şey ekle</h2>
     <div class="row" style="flex-wrap:nowrap"><input id="addText" aria-label="Yeni seçenek" placeholder="Yaz, ben de aklımda tutayım"><button class="chip" id="addBtn">Ekle</button></div></div>
+</section>
+
+<section id="mutfak" hidden>
+  <div id="kHome">
+    <h1>Bugün ne pişirsek?</h1>
+    <p class="lead">Sana dokunanlar hiçbir tarifte yok.</p>
+    <div class="row g3" id="kMode"></div>
+    <div id="kStock" hidden><p class="lbl">Elinde ne var? Dokun, işaretle.</p><div id="stock"></div></div>
+    <div id="kFilt" hidden><p class="lbl">Hangi öğün?</p><div class="row g3" id="kMeal"></div></div>
+    <div id="kOut" aria-live="polite"></div>
+    <details id="kNo"><summary>Sana dokunanlar</summary>
+      <p>Hiçbir tarifte yok: inek sütü, turp, pancar, nohut, mercimek, kuru fasulye, soğan, sarımsak, mantar.</p>
+      <p class="lbl">Başka istemediğin varsa işaretle:</p><div class="row" id="noList"></div></details>
+    <p class="lbl">Tarifler genel önerilerdir. Doktorunun ya da diyetisyeninin sözü önce gelir.</p>
+  </div>
+  <div id="kRec" hidden></div>
 </section>
 
 <section id="plan" hidden>
@@ -270,7 +294,7 @@ const KUPONLAR = [
 const $=id=>document.getElementById(id);
 const today=()=>new Date().toLocaleDateString("sv");
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let S={w:{},ban:[],mine:[],last:[],tasks:[],plan:null,car:0,tot:0,own:[],wear:{},bn:"",cup:{},day:{},hist:[],sel:{}};
+let S={w:{},ban:[],mine:[],last:[],tasks:[],plan:null,car:0,tot:0,own:[],wear:{},bn:"",cup:{},day:{},hist:[],sel:{},stock:[],no:[],menu:{}};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem("miray")||"{}"))}catch(e){}
 try{navigator.storage?.persist?.()}catch(e){}
 const save=()=>{try{localStorage.setItem("miray",JSON.stringify(S))}catch(e){}};
@@ -279,8 +303,8 @@ const save=()=>{try{localStorage.setItem("miray",JSON.stringify(S))}catch(e){}};
 const RAW={
 ye:`Makarna|0|h|evde,doyurucu
 Menemen|1|h|evde,hafif
-Mercimek çorbası|0|h|evde,hafif
-Tost ve ayran|0|h|evde,hızlı
+Havuçlu patates çorbası|0|h|evde,hafif
+Patatesli yumurta|0|h|evde,hızlı
 Pizza söyle|0|h|sipariş,doyurucu
 Çibörek, Eskişehir usulü|1|h|doyurucu,keyifli
 Lahmacun söyle|0|h|sipariş,doyurucu
@@ -482,10 +506,10 @@ function wheel(list){
 const DATE={
 ev:{y:["Birlikte pizza yapın, hamuru Eren açsın","Makarna gecesi, sosu sen seç","Çibörek yapın, ilk tepsi deneme sayılır","Akşama kahvaltı sofrası kurun","İkinizin de sevdiği yerden sipariş"],
  a:["FILM","FILM","Kutu oyunu, kaybeden çay koyar","Eski fotoğraflarınıza bakın","Müzik listenizi birlikte yapın","Battaniyeden sinema köşesi kurun"],
- t:["Sıcak çikolata","Dondurma, kutudan ve iki kaşıkla","Sufle","Çay ve kurabiye","Meyve ve eritilmiş çikolata"]},
+ t:["Badem sütlü sıcak kakao","Sorbe, kutudan ve iki kaşıkla","Fırında tarçınlı muz","Çay ve kurabiye","Meyve ve eritilmiş çikolata"]},
 dis:{y:["Hiç gitmediğiniz bir lokanta","Güzel bir burgerci","Sushi","Meyhane ya da meze sofrası","Sokak lezzetleri turu","İtalyan"],
  a:["Uzun bir yürüyüş, telefonlar cepte","Sinema","Bowling ya da bilardo","Canlı müzik olan bir mekân","Sahaf ya da kitapçı turu, birbirinize kitap seçin","Oyun salonu"],
- t:["Künefe","Waffle","Dondurma","Tatlıcıda baklava ve çay","Kahve ve cheesecake"]}};
+ t:["Meyveli sorbe","Taze meyve tabağı","Bitkisel sütlü kahve ve kurabiye","Bitkisel sütlü sıcak kakao"]}};
 let dW=S.sel.dW??"dis",dL=S.sel.dL??1,plan=null;
 chips("dWhere",[["dis","Dışarıda"],["ev","Evde"]],()=>dW,v=>{dW=v;reset()});
 chips("dLong",[[0,"Kısa"],[1,"Bütün akşam"]],()=>dL,v=>{dL=v;reset()});
@@ -500,6 +524,84 @@ function drawDate(){
   n.style.cssText="background:#fff8;color:var(--ink)";n.onclick=datePlan;r.append(a,n);v.append(r);$("result").innerHTML="";$("result").append(v);
 }
 function wa(t,x){const a=el("a","go",x);a.href="https://wa.me/?text="+encodeURIComponent(t);a.target="_blank";a.rel="noopener";return a}
+
+/* MUTFAK: 2 kişilik. kod=ölçü; kod boşsa dolapta var sayılır. Öğün: k kahvaltı, h hafif, a ana yemek */
+const ING={tavuk:"Tavuk",kiyma:"Kıyma",balik:"Balık",ton:"Ton balığı",yumurta:"Yumurta",
+patates:"Patates",havuc:"Havuç",kabak:"Kabak",ispanak:"Ispanak",biber:"Yeşil biber",domates:"Domates",salatalik:"Salatalık",patlican:"Patlıcan",tfasulye:"Taze fasulye",marul:"Marul",
+pirinc:"Pirinç",karabugday:"Karabuğday",kinoa:"Kinoa",yulaf:"Yulaf",makarna:"Glutensiz makarna",
+muz:"Muz",cilek:"Çilek",limon:"Limon",yesillik:"Maydanoz, dereotu",ceviz:"Ceviz",sut:"Badem sütü",zeytin:"Zeytin"};
+const GR=[["Protein","tavuk kiyma balik ton yumurta"],["Sebze","patates havuc kabak ispanak biber domates salatalik patlican tfasulye marul"],["Tahıl","pirinc karabugday kinoa yulaf makarna"],["Diğer","muz cilek limon yesillik ceviz sut zeytin"]];
+const REC=`Menemen|k|15|yumurta=4 yumurta;domates=1 orta domates;biber=2 yeşil biber;=1 yemek kaşığı zeytinyağı, tuz|Biberleri ince doğra, zeytinyağında kısık ateşte 4 dakika çevir.>Domatesi rendele, ekle. Suyunu çekene kadar 5 dakika pişir.>Yumurtaları kır, tuzunu at, akı tamamen pişene kadar karıştır.
+Muzlu yulaf lapası|k|10|yulaf=8 yemek kaşığı yulaf;sut=2 su bardağı badem sütü;muz=1 muz, çok olgun olmasın;ceviz=2 yemek kaşığı ceviz;=Tarçın|Yulafı ve badem sütünü tencereye al.>Kısık ateşte karıştırarak 6 dakika pişir.>Kâselere böl, üstüne muz, ceviz ve tarçın ekle.
+Ispanaklı omlet|k|12|yumurta=4 yumurta;ispanak=2 avuç ıspanak;=1 yemek kaşığı zeytinyağı, tuz|Ispanağı yıka, doğra. Yağda 2 dakika çevir, suyunu çeksin.>Yumurtaları tuzla çırp, üstüne dök.>Kapağı kapat, kısık ateşte üstü katılaşana kadar 5 dakika pişir.
+Patatesli yumurta|k|20|patates=2 orta patates;yumurta=4 yumurta;yesillik=Biraz maydanoz;=1,5 yemek kaşığı zeytinyağı, tuz|Patatesi küçük küp doğra, tavaya yağla al.>Kapağı kapalı, arada karıştırarak 12 dakika yumuşat.>Yumurtaları kır, tuz at, iyice pişene kadar bekle. Maydanoz serp.
+Çilekli gece yulafı|k|5|yulaf=8 yemek kaşığı yulaf;sut=1,5 su bardağı badem sütü;cilek=8 çilek;=1 tatlı kaşığı akçaağaç şurubu, istersen|Yulafı ve badem sütünü iki kavanoza paylaştır, karıştır.>Kapağını kapat, buzdolabında bir gece beklet.>Sabah üstüne çilekleri dilimle.
+Muzlu yulaf pankeki|k|15|muz=1 muz, çok olgun olmasın;yulaf=8 yemek kaşığı yulaf;yumurta=2 yumurta;=1 tatlı kaşığı yağ, tarçın|Muzu ez, yulaf, yumurta ve tarçınla karıştır. 5 dakika beklet.>Yapışmaz tavayı hafif yağla, kaşıkla küçük küçük dök.>Her yüzünü orta ateşte 2-3 dakika pişir.
+Yumurtalı kahvaltı tabağı|k|12|yumurta=4 yumurta;salatalik=1 salatalık;domates=1 orta domates;zeytin=10 zeytin;yesillik=Biraz maydanoz|Yumurtaları kaynar suda 10 dakika haşla, soğuk suya al.>Salatalığı ve domatesi doğra.>Hepsini tabağa diz, üstüne zeytinyağı gezdir.
+Tavuklu pirinç çorbası|h|40|tavuk=250 g tavuk;pirinc=3 yemek kaşığı pirinç;havuc=1 havuç;patates=1 patates;limon=Yarım limon;=1,5 litre su, tuz|Tavuğu suya koy, kaynayınca köpüğünü al. Kısık ateşte 25 dakika haşla.>Tavuğu çıkar. Suya pirinç, küp havuç ve patatesi ekle, 15 dakika pişir.>Tavuğu didikle, geri koy. Tuz ve limonla servis et.
+Havuçlu patates çorbası|h|30|havuc=3 havuç;patates=2 patates;limon=Yarım limon;=1 litre su, 1 yemek kaşığı zeytinyağı, biraz taze zencefil, tuz|Havuç ve patatesi doğra, yağda 3 dakika çevir.>Suyu ve zencefili ekle, 20 dakika yumuşayana kadar pişir.>Blenderdan geçir, tuz ve limon ekle.
+Kinoa salatası|h|25|kinoa=1 çay bardağı kinoa;salatalik=1 salatalık;domates=1 orta domates;yesillik=Yarım demet maydanoz;limon=1 limon;=2 yemek kaşığı zeytinyağı, tuz|Kinoayı iyice yıka, iki katı suyla 15 dakika pişir, soğut.>Sebzeleri ve maydanozu ince doğra.>Hepsini limon, zeytinyağı ve tuzla karıştır.
+Ton balıklı patates salatası|h|25|ton=1 kutu ton balığı, süzülmüş;patates=3 orta patates;salatalik=1 salatalık;yesillik=Biraz dereotu;limon=1 limon;=1 yemek kaşığı zeytinyağı, tuz|Patatesleri küp doğra, 12 dakika haşla, süz.>Salatalığı ve dereotunu doğra.>Ton balığıyla karıştır, limon ve zeytinyağı gezdir.
+Fırında kabak mücveri|h|40|kabak=1 küçük kabak;havuc=1 havuç;yumurta=2 yumurta;yulaf=5 yemek kaşığı yulaf;yesillik=Yarım demet dereotu;=1 yemek kaşığı zeytinyağı, tuz|Kabağı ve havucu rendele, tuzla, suyunu iyice sık.>Yumurta, yulaf ve dereotuyla karıştır.>Yağlı kâğıda kaşıkla yay, 200 derecede 25 dakika kızart.
+Tavuklu yeşil salata|h|20|tavuk=300 g tavuk göğsü;marul=Yarım marul;salatalik=1 salatalık;havuc=1 havuç;limon=1 limon;=2 yemek kaşığı zeytinyağı, tuz, kekik|Tavuğu ince dilimle, kekik ve tuzla ovala.>Tavada her yüzünü 5-6 dakika, içinde pembe kalmayana kadar pişir.>Yeşillikleri doğra, tavuğu üstüne koy, limon ve zeytinyağı gezdir.
+Pirinçli ıspanak|h|30|ispanak=500 g ıspanak;pirinc=3 yemek kaşığı pirinç;domates=1 orta domates;limon=Yarım limon;=1,5 yemek kaşığı zeytinyağı, 1 su bardağı su, tuz|Ispanağı bol suda yıka, doğra.>Yağda rendelenmiş domatesi 3 dakika çevir. Ispanak, pirinç ve suyu ekle.>Kapağı kapalı 20 dakika pişir, limonla servis et.
+Tavuklu havuçlu pilav|a|45|tavuk=300 g tavuk;pirinc=1 su bardağı pirinç;havuc=1 havuç;=1,5 yemek kaşığı zeytinyağı, tuz, karabiber|Tavuğu 25 dakika haşla, didikle. Suyunu dökme.>Rendelenmiş havucu yağda çevir, yıkanmış pirinci ekle, 2 dakika kavur.>1,5 su bardağı sıcak tavuk suyu ve tuz ekle, kısık ateşte 13 dakika pişir.>Tavuğu üstüne koy, 10 dakika demlendir.
+Fırında tavuk ve sebze|a|50|tavuk=350 g tavuk;patates=2 patates;havuc=2 havuç;kabak=1 küçük kabak;limon=Yarım limon;=2 yemek kaşığı zeytinyağı, kekik, tuz|Sebzeleri iri doğra, tavukla birlikte tepsiye al.>Zeytinyağı, kekik, tuz ve limonla harmanla.>200 derecede 40 dakika pişir. Tavuğun içinde pembelik kalmasın.
+Tavuk sote ve pilav|a|30|tavuk=350 g tavuk göğsü;biber=2 yeşil biber;domates=1 orta domates;pirinc=1 su bardağı pirinç;=2 yemek kaşığı zeytinyağı, kekik, tuz|Pirinci yıka, 1,5 bardak suyla kısık ateşte 13 dakika pişir, demlendir.>Kuşbaşı tavuğu yağda suyunu çekip renk alana kadar 8 dakika çevir.>Biberi ekle, 3 dakika sonra domatesi koy. Kapağı kapalı 8 dakika pişir.
+Tavuklu karabuğday|a|30|tavuk=300 g tavuk göğsü;karabugday=1 su bardağı karabuğday;havuc=1 havuç;kabak=1 küçük kabak;=2 yemek kaşığı zeytinyağı, tuz|Karabuğdayı yıka, 2 bardak suyla 15 dakika pişir.>Kuşbaşı tavuğu yağda 8 dakika çevir, rendelenmiş havuç ve kabağı ekle.>5 dakika daha pişir, karabuğdayla karıştır.
+Fırında köfte patates|a|45|kiyma=300 g az yağlı kıyma;patates=3 patates;yumurta=1 yumurta;yulaf=3 yemek kaşığı yulaf;yesillik=Biraz maydanoz;=1,5 yemek kaşığı zeytinyağı, tuz, karabiber|Kıymayı yumurta, yulaf, maydanoz ve tuzla yoğur, köfte yap.>Patatesi elma dilim kes, yağla harmanla, tepsiye yay. 200 derecede 15 dakika pişir.>Köfteleri ekle, 20-25 dakika daha, içi tamamen pişene kadar tut.
+Kıymalı kabak|a|30|kiyma=200 g az yağlı kıyma;kabak=1 küçük kabak;havuc=1 havuç;domates=1 orta domates;pirinc=3 yemek kaşığı pirinç;=1 yemek kaşığı zeytinyağı, 1 su bardağı su, tuz|Kıymayı yağda suyunu çekene kadar kavur.>Küp havucu ve rendelenmiş domatesi ekle, 3 dakika çevir.>Kabak, pirinç, su ve tuzu ekle. Kapağı kapalı 18 dakika pişir.
+Fırında balık ve patates|a|35|balik=2 dilim somon ya da levrek;patates=3 patates;limon=1 limon;yesillik=Biraz dereotu;=1,5 yemek kaşığı zeytinyağı, tuz|Patatesi ince dilimle, yağla ve tuzla, 200 derecede 18 dakika pişir.>Balığı üstüne koy, limon dilimleri ve dereotu ekle.>12-15 dakika daha pişir. Balık çatalla kolayca ayrılmalı.
+Zeytinyağlı taze fasulye ve pilav|a|45|tfasulye=200 g taze fasulye;domates=1 orta domates;pirinc=1 su bardağı pirinç;=2 yemek kaşığı zeytinyağı, tuz|Fasulyeyi ayıkla, ikiye böl. Rendelenmiş domatesle yağda 5 dakika çevir.>1 bardak su ve tuz ekle, kapağı kapalı 30 dakika pişir.>Bu sırada pirinci 1,5 bardak suyla 13 dakika pişir, demlendir.
+Fırında kıymalı patlıcan|a|50|patlican=1 orta patlıcan;kiyma=250 g az yağlı kıyma;domates=1 orta domates;biber=1 yeşil biber;=2 yemek kaşığı zeytinyağı, tuz|Patlıcanı kalın dilimle, yağla, 200 derecede 20 dakika pişir.>Kıymayı kavur, doğranmış biber ve domatesi ekle, 8 dakika pişir.>Harcı patlıcanların üstüne koy, 15 dakika daha fırınla.
+Sebzeli yumurtalı pilav|a|25|pirinc=1 su bardağı pirinç;yumurta=3 yumurta;havuc=1 havuç;biber=1 yeşil biber;yesillik=Biraz maydanoz;=2 yemek kaşığı zeytinyağı, tuz|Pirinci yıka, 1,5 bardak suyla 13 dakika pişir.>Rendelenmiş havucu ve biberi yağda 4 dakika çevir.>Yumurtaları kır, iyice pişene kadar karıştır. Pilavla harmanla, maydanoz ekle.
+Ton balıklı makarna|a|20|makarna=200 g glutensiz makarna;ton=1 kutu ton balığı, süzülmüş;domates=1 orta domates;zeytin=10 zeytin;yesillik=Biraz maydanoz;=1,5 yemek kaşığı zeytinyağı, tuz|Makarnayı paketindeki süreyle haşla.>Rendelenmiş domatesi yağda 6 dakika pişir, ton balığı ve zeytini ekle.>Makarnayla karıştır, maydanoz serp.`.split("\n").map((l,id)=>{const[n,m,dk,i,st]=l.split("|");return{id,n,m,dk:+dk,i:i.split(";").map(x=>{const q=x.indexOf("=");return[x.slice(0,q),x.slice(q+1)]}),s:st.split(">")}});
+const core=e=>e.filter(k=>k!=="yesillik"&&k!=="ceviz").length;
+const MN={k:"Kahvaltı",h:"Öğle",a:"Akşam"};
+const needs=x=>x.i.map(y=>y[0]).filter(Boolean),okRec=()=>REC.filter(x=>!needs(x).some(k=>S.no.includes(k))),miss=x=>needs(x).filter(k=>!S.stock.includes(k));
+let kMode="menu",kMeal="a";
+chips("kMode",[["menu","Bugün"],["stock","Elimdekiler"],["all","Tarifler"]],()=>kMode,v=>{kMode=v;drawKit()});
+chips("kMeal",Object.entries(MN),()=>kMeal,v=>{kMeal=v;drawKit()});
+const tog=(a,k)=>{const i=a.indexOf(k);i<0?a.push(k):a.splice(i,1);save()};
+function tagChips(box,keys,arr,cb){keys.forEach(k=>{const c=el("button","chip",ING[k]);c.setAttribute("aria-pressed",arr().includes(k));c.onclick=()=>{tog(arr(),k);c.setAttribute("aria-pressed",arr().includes(k));cb()};box.append(c)})}
+GR.forEach(([t,k])=>{const d=el("div","row");$("stock").append(el("p","lbl",t),d);tagChips(d,k.split(" "),()=>S.stock,()=>drawKit())});
+tagChips($("noList"),Object.keys(ING),()=>S.no,()=>drawKit());
+function dish(x,sub){const b=el("button","dish"),t=el("span");t.append(el("b","",x.n),el("small","",sub));b.append(t,el("span","","›"));b.lastChild.style.flex="none";b.onclick=()=>openRec(x);return b}
+function newDish(m,old,used){let l=okRec().filter(x=>x.m===m);const f=l.filter(x=>x.id!==old&&!used?.includes(x.id));if(f.length)l=f;return l.length?l[Math.floor(Math.random()*l.length)].id:null}
+function drawKit(){
+  const o=$("kOut");o.innerHTML="";$("kStock").hidden=kMode!=="stock";$("kFilt").hidden=kMode!=="all";
+  if(kMode==="menu"){
+    const ok=okRec().map(x=>x.id),old=S.menu.m||{},fresh=S.menu.d!==today();
+    if(fresh)S.menu={d:today(),m:{}};
+    Object.keys(MN).forEach(m=>{if(!ok.includes(S.menu.m[m]))S.menu.m[m]=newDish(m,fresh?old[m]:null)});save();
+    Object.entries(MN).forEach(([m,t])=>{const x=REC[S.menu.m[m]];o.append(el("p","lbl",t));if(!x)return o.append(el("p","","Bu öğün için tarif kalmadı. Aşağıdan bir işareti kaldır."));
+      const w=el("div","slotd"),c=el("button","chip","Değiştir");c.setAttribute("aria-label",t+" yemeğini değiştir");c.onclick=()=>{S.menu.m[m]=newDish(m,x.id);save();drawKit()};w.append(dish(x,x.dk+" dakika"),c);o.append(w)});
+  }else if(kMode==="stock"){
+    if(!S.stock.length)return o.append(el("p","lead","Birkaç malzeme seç, ne çıkacağını söyleyeyim."));
+    const l=okRec().map(x=>({x,e:miss(x),h:needs(x).length})).filter(q=>q.e.length<q.h&&q.e.length<=3).sort((a,b)=>core(a.e)-core(b.e)||a.e.length-b.e.length||b.h-a.h).slice(0,8);
+    o.append(el("h2","","Bunlarla yapabilirsin"));
+    if(!l.length)o.append(el("p","lead","Bunlarla tam bir tarif çıkmadı. Bir iki malzeme daha işaretle."));
+    l.forEach(({x,e})=>{const b=dish(x,x.dk+" dakika, "+(e.length?"eksik: "+e.map(k=>ING[k].toLocaleLowerCase("tr")).join(", "):"hepsi evde var"));if(!e.length)b.classList.add("full");o.append(b)});
+  }else okRec().filter(x=>x.m===kMeal).forEach(x=>o.append(dish(x,x.dk+" dakika")));
+}
+let lock=null,kTop=0;
+function closeRec(){$("kRec").hidden=true;$("kHome").hidden=false;try{lock?.release()}catch(e){}lock=null}
+function openRec(x){
+  const b=$("kRec"),mn=document.querySelector("main"),back=el("button","quiet","‹ Geri");kTop=mn.scrollTop;b.innerHTML="";
+  back.onclick=()=>{closeRec();drawKit();mn.scrollTop=kTop};
+  b.append(back,el("h1","",x.n),el("p","lead",x.dk+" dakika, 2 kişilik"),el("h2","","Malzemeler"));
+  x.i.forEach(([k,t])=>{const d=el("div","ing"),has=!k||S.stock.includes(k);d.append(el("i","",S.stock.length?(has?"✓":"+"):"•"),el("span","",t));b.append(d)});
+  const e=x.i.filter(([k])=>k&&!S.stock.includes(k)).map(y=>y[1]);
+  if(e.length){const a=wa("Bana bunları alır mısın? 🐰\n"+e.map(y=>"- "+y).join("\n")+"\n"+x.n+" yapacağım.","Eksikleri Eren’e yolla");a.style.cssText="margin-top:14px;background:var(--lila);color:var(--ink)";b.append(a)}
+  b.append(el("h2","","Yapılışı"));
+  x.s.forEach((t,i)=>{const c=el("button","cook");c.append(el("i","",i+1),el("span","",t));c.setAttribute("aria-pressed",false);c.onclick=()=>c.setAttribute("aria-pressed",c.getAttribute("aria-pressed")!=="true");b.append(c)});
+  const done=el("button","main","Pişirdim, afiyet olsun");
+  done.onclick=()=>{S.hist.unshift({d:today(),n:x.n,c:"mut"});S.hist=S.hist.slice(0,300);save();const c=carrot(2);done.disabled=true;done.textContent="Ellerine sağlık efendim"+(c?", +"+c+" havuç":"")};
+  const no=el("button","quiet","Bu bana dokundu");
+  no.onclick=()=>{const w=el("div");w.append(el("p","lbl","Hangisi olabilir? İşaretlersen bir daha çıkmaz."));const q=el("div","row");tagChips(q,needs(x),()=>S.no,()=>{[...$("noList").children].forEach((c,i)=>c.setAttribute("aria-pressed",S.no.includes(Object.keys(ING)[i])))});w.append(q);no.replaceWith(w)};
+  b.append(done,no);$("kHome").hidden=true;b.hidden=false;mn.scrollTop=0;
+  navigator.wakeLock?.request("screen").then(l=>{if(b.hidden)l.release();else lock=l}).catch(()=>{});
+}
 
 /* TAVŞAN */
 const SHOP=[["fiyonk","Fiyonk","bas",5],["atki","Atkı","boyun",10],["gozluk","Gözlük","yuz",15],["sapka","Şapka","bas",20],["cicek","Çiçek tacı","bas",30],["tac","Kraliçe tacı","bas",50]];
@@ -581,7 +683,7 @@ drawTypes();
 $("tear").onclick=()=>{const t=$("rage");if(!t.value.trim())return t.focus();t.classList.add("torn");setTimeout(()=>{t.value="";t.classList.remove("torn");$("tornMsg").textContent="Gitti. Haklıydın bu arada."},700)};
 
 /* HAFIZA */
-const CN={ye:"Yemek",yap:"Aktivite",izle:"İzlenecek",giy:"Kombin",own:"Çark"};
+const CN={ye:"Yemek",yap:"Aktivite",izle:"İzlenecek",giy:"Kombin",own:"Çark",mut:"Pişirdi"};
 const loved=()=>Object.entries(S.w).filter(([k,v])=>k.startsWith("t:")&&v>=.4&&k!=="t:senin eklediğin").sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k])=>k.slice(2));
 function drawMem(){
   const b=$("mem"),h=S.hist,l=loved(),line=(t,sm,btn)=>{const r=el("div","item"),x=el("span","",t);if(sm)x.append(el("small","",sm));r.append(x);if(btn)r.append(btn);b.append(r)};
@@ -609,7 +711,7 @@ function drawCups(open){const b=$("cups");b.innerHTML="";KUPONLAR.forEach(t=>{
   x.onclick=()=>{if(used){delete S.cup[t];save();drawCups()}else drawCups(open===t?null:t)};
   if(open===t&&!used){const r=el("div","row"),a=wa("Kupon kullanıyorum 🐰: "+t+". Bekliyorum efendim.","Eren’e WhatsApp’tan yolla");a.onclick=()=>setTimeout(()=>{S.cup[t]=month;save();drawCups()},300);r.append(a);c.append(r)}
   b.append(c)})}
-drawCups();drawBunny();drawMem();
+drawCups();drawBunny();drawMem();drawKit();
 
 /* BİZ */
 const n0=new Date(),U=(y,m,d)=>Date.UTC(y,m,d)/864e5,now=U(n0.getFullYear(),n0.getMonth(),n0.getDate());
@@ -632,8 +734,8 @@ function praise(){
 praise();
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)praise()});
 
-const T=[["karar","Karar"],["plan","Plan"],["tavsan","Tavşan"],["sabir","Sabır"],["biz","Biz"]];
-function go(id){$("nav").innerHTML="";T.forEach(([k,t])=>{$(k).hidden=k!==id;if(k===id&&k==="tavsan")drawMem();const b=el("button","",t);b.setAttribute("role","tab");b.setAttribute("aria-selected",k===id);b.onclick=()=>go(k);$("nav").append(b)});document.querySelector("main").scrollTop=0}
+const T=[["karar","Karar"],["mutfak","Mutfak"],["plan","Plan"],["tavsan","Tavşan"],["sabir","Sabır"],["biz","Biz"]];
+function go(id){closeRec();drawKit();$("nav").innerHTML="";T.forEach(([k,t])=>{$(k).hidden=k!==id;if(k===id&&k==="tavsan")drawMem();const b=el("button","",t);b.setAttribute("role","tab");b.setAttribute("aria-selected",k===id);b.onclick=()=>go(k);$("nav").append(b)});document.querySelector("main").scrollTop=0}
 document.addEventListener("pointerdown",e=>{if($("result").querySelector(".verdict")&&!$("result").contains(e.target))reset()});
 go("karar");
 </script>
